@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Listen to your track and inspect future listen potential acoustic estimates.">
+  <meta name="api-base" content="">
+  <title>Music AI — Acoustic Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- GSAP Animation Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="animations.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to analysis workspace</a>
+  <div class="page">
+    <header class="page-header">
+      <div class="wordmark">
+        <span class="brand-mark" aria-hidden="true">≎</span>
+        <h1>Music AI Analysis</h1>
+      </div>
+      <button id="replace-track" class="button button-quiet" type="button" hidden>Choose another track</button>
+    </header>
+
+    <main id="workspace">
+      <!-- Upload Zone -->
+      <section id="upload-zone" class="upload-zone" aria-labelledby="upload-title">
+        <p class="eyebrow">Acoustic Intelligence Workspace</p>
+        <h2 id="upload-title">Start with your track.</h2>
+        <p>Drop your MP3 or WAV to evaluate Future Listen Potential & acoustic features.</p>
+        <button id="choose-track" type="button" class="button button-primary">Choose audio</button>
+        <p class="metadata">Or drop an audio file here.<br>Up to 100 MiB (104,857,600 bytes).</p>
+      </section>
+
+      <input id="audio-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" class="visually-hidden" tabindex="-1" aria-label="Choose one MP3 or WAV file">
+
+      <!-- Draft Notice -->
+      <section id="draft-panel" class="notice" aria-labelledby="draft-title" hidden>
+        <div>
+          <h2 id="draft-title">Another track is ready</h2>
+          <p id="draft-name"></p>
+          <p class="metadata">Your current player and report stay together until you switch.</p>
+        </div>
+        <div class="button-row">
+          <button id="use-draft" type="button" class="button button-primary">Switch and analyze</button>
+          <button id="discard-draft" type="button" class="button button-secondary">Keep current track</button>
+        </div>
+      </section>
+
+      <!-- Audio Player & Waveform -->
+      <section id="audio-anchor" class="panel audio-anchor" aria-labelledby="track-name" hidden tabindex="-1">
+        <div class="track-header">
+          <div class="track-identity">
+            <p class="eyebrow">Current Track</p>
+            <h2 id="track-name"></h2>
+            <p id="track-meta" class="metadata"></p>
+          </div>
+          <span id="track-duration" class="duration"></span>
+        </div>
+
+        <div id="waveform-control" class="waveform-control" role="slider" tabindex="0" aria-label="Seek through amplitude waveform" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="Audio is loading" aria-disabled="true" aria-describedby="waveform-help">
+          <svg id="waveform" class="waveform" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+            <path id="wave-base" class="wave-base"></path>
+            <path id="wave-played" class="wave-played"></path>
+            <line id="wave-playhead" class="wave-playhead" x1="0" x2="0" y1="0" y2="64"></line>
+          </svg>
+          <p id="waveform-message" class="waveform-message">Preparing amplitude waveform…</p>
+        </div>
+
+        <div class="transport" id="transport">
+          <button id="play-toggle" class="button button-secondary" type="button" disabled aria-label="Play audio">Play</button>
+          <span class="time-display"><span id="current-time">0:00</span><span aria-hidden="true"> / </span><span id="total-time">—</span></span>
+          <label class="seek-label" for="seek">Position</label>
+          <input id="seek" class="seek" type="range" min="0" max="0" value="0" step="0.01" aria-label="Audio position" disabled>
+          <label class="volume-control">Volume<input id="volume" type="range" min="0" max="1" value="1" step="0.05"></label>
+        </div>
+
+        <p id="waveform-help" class="metadata">Amplitude waveform · Space to play/pause · Arrow keys seek 5 seconds.</p>
+        <p id="playback-message" class="warning" role="status" hidden></p>
+        <audio id="audio" preload="metadata" controls hidden aria-label="Native audio playback"></audio>
+        <noscript><p>This workspace needs JavaScript to load audio and request analysis.</p></noscript>
+      </section>
+
+      <!-- Action Buttons -->
+      <div id="analysis-actions" class="analysis-actions" hidden>
+        <div class="button-row">
+          <button id="analyze" class="button button-primary" type="button">Analyze track</button>
+          <button id="cancel" class="button button-secondary" type="button" hidden>Cancel request</button>
+          <button id="primary-only" class="button button-secondary" type="button" hidden>Run whole-track analysis only</button>
+        </div>
+        <p id="status-line" class="status-line" role="status" aria-live="polite" aria-atomic="true">Ready to analyze.</p>
+      </div>
+
+      <!-- Error Panel -->
+      <section id="error-panel" class="error-panel" role="alert" hidden>
+        <h2 id="error-title">Analysis could not finish</h2>
+        <p id="error-message"></p>
+      </section>
+
+      <!-- ML Analysis Report -->
+      <section id="report" aria-labelledby="report-heading" hidden>
+        <div class="report-header">
+          <h2 id="report-heading">Acoustic Analysis Report</h2>
+          <p id="report-file" class="metadata"></p>
+        </div>
+
+        <div class="overview-grid">
+          <!-- Primary Model Scorecard -->
+          <section class="panel scorecard" aria-labelledby="score-heading">
+            <p class="eyebrow">Whole-Track Model</p>
+            <h3 id="score-heading">Future Listen Potential</h3>
+            <dl class="score-values">
+              <div>
+                <dt>Future Listen Proxy</dt>
+                <dd id="listen-proxy" class="hero-value"></dd>
+              </div>
+              <div class="log-score">
+                <dt>Derived Log Score</dt>
+                <dd id="log-score"></dd>
+                <span class="metadata">log(1 + listen proxy)</span>
+              </div>
+            </dl>
+            <p id="score-issue" class="warning" hidden></p>
+            <p class="benchmark">FMA Reference Benchmark · 95,311 Development Tracks.</p>
+            <p class="context">Acoustic prediction evaluated across 410 extracted features.</p>
+          </section>
+
+          <!-- SHAP Explanation Note -->
+          <section class="panel acoustic-note" aria-labelledby="note-heading">
+            <p class="eyebrow">TreeSHAP Explainability</p>
+            <h3 id="note-heading">Acoustic Model Note</h3>
+            <p id="note-status" class="note-status"></p>
+            <h4 id="feature-family" hidden></h4>
+            <p id="shap-message" class="backend-message"></p>
+            <p class="context note-context">Evidence evaluated against reference acoustic baselines.</p>
+          </section>
+        </div>
+
+        <!-- 30-Second Chunk Timeline -->
+        <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+          <div class="section-top">
+            <div>
+              <p class="eyebrow">Temporal Dynamics</p>
+              <h3 id="timeline-heading">Chunk-Level Listen Estimates</h3>
+            </div>
+            <span class="tag">Experimental Chunk Model</span>
+          </div>
+          <p class="context">Estimates parent-song listen potential across consecutive time windows.</p>
+          <p id="chunk-unavailable" hidden></p>
+
+          <div id="chunk-content" hidden>
+            <p id="single-window-note" class="notice-text" hidden>One analysis window; no within-track comparison.</p>
+            <p id="duration-warning" class="warning" hidden>Playback and analysis durations differ; timestamps use the analysis duration.</p>
+            
+            <div class="chart-toolbar">
+              <p class="metadata">Parent-song log-listen estimate</p>
+              <label for="chart-zoom">Timeline zoom
+                <select id="chart-zoom">
+                  <option value="1">Overview</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                  <option value="8">8×</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="chart-scroll" class="chart-scroll" tabindex="0" aria-label="Scrollable chunk timeline">
+              <svg id="timeline" class="timeline" role="group" aria-label="Chunk estimates; use arrow keys to focus windows, Enter to select" preserveAspectRatio="none"></svg>
+            </div>
+
+            <p id="chart-legend" class="metadata">Solid line: window estimate. Highlighted box: active selection.</p>
+            <p id="padding-note" class="padding-note" hidden>Underlined short window: padded with silence for analysis.</p>
+
+            <div class="window-detail">
+              <div>
+                <p class="eyebrow">Selected Window</p>
+                <h4 id="selected-range"></h4>
+                <p id="selected-values" class="numeric"></p>
+                <p id="selected-padding" class="metadata"></p>
+              </div>
+              <div class="button-row">
+                <button id="previous-window" class="button button-secondary" type="button">Previous</button>
+                <button id="next-window" class="button button-secondary" type="button">Next</button>
+                <button id="play-window" class="button button-primary" type="button">Play window</button>
+              </div>
+            </div>
+
+            <details class="data-disclosure">
+              <summary>View window data table</summary>
+              <div class="table-scroll">
+                <table>
+                  <caption>Returned chunk estimates. Select a timestamp to seek audio.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Window</th>
+                      <th scope="col">Log estimate</th>
+                      <th scope="col">Listen proxy</th>
+                      <th scope="col">Duration</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chunk-table"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- Methodology -->
+        <details class="methodology">
+          <summary>How to read this analysis</summary>
+          <div class="methodology-body">
+            <h3>Future Listen Potential Estimates</h3>
+            <p>The primary model uses 410 acoustic features and frozen preprocessing. Its listen proxy is the inverse transformation of a log prediction.</p>
+            <h3>Temporal Chunk Model</h3>
+            <p>The experimental chunk model evaluates sliding windows to identify peak hooks and dynamic variations across the track.</p>
+            <h3>Acoustic Explainability</h3>
+            <p>TreeSHAP explains the primary prediction relative to reference training distributions.</p>
+          </div>
+        </details>
+      </section>
+
+      <p id="selection-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="page-footer">
+      Acoustic Evidence & Future Listen Potential Intelligence.
+    </footer>
+  </div>
+
+  <div id="compact-player" class="compact-player" hidden>
+    <button id="compact-play" class="button button-secondary" type="button">Play</button>
+    <span id="compact-time" class="numeric">0:00</span>
+    <button id="return-player" class="button button-quiet" type="button">Back to player</button>
+  </div>
+</body>
+</html>

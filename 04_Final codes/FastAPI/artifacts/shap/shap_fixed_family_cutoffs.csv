@@ -1,0 +1,11 @@
+family,feature_count,fixed_abs_net_group_shap_p75_log_scale,calibration_track_count,calibration_background_count,calibration_sample_seed,calibration_source_splits
+Pitch-class profile — CQT chroma,72,0.0904590618583889,300,6,20261114,265 training + 35 validation
+Pitch-class profile — STFT chroma,72,0.1380896295629952,300,6,20261114,265 training + 35 validation
+Tonal relationships — Tonnetz,42,0.0977900043687101,300,6,20261114,265 training + 35 validation
+Timbre / spectral envelope — MFCC,140,0.2533830424282868,300,6,20261114,265 training + 35 validation
+Spectral contrast — bandwise,49,0.3962353986364949,300,6,20261114,265 training + 35 validation
+Frame energy — RMSE,7,0.0589047540754669,300,6,20261114,265 training + 35 validation
+Waveform sign changes — ZCR,7,0.0546225553844325,300,6,20261114,265 training + 35 validation
+Spectral centroid — brightness proxy,7,0.0362321869872556,300,6,20261114,265 training + 35 validation
+Spectral bandwidth — spread,7,0.0615536784402502,300,6,20261114,265 training + 35 validation
+Spectral rolloff — upper-spectrum distribution,7,0.010177069006185,300,6,20261114,265 training + 35 validation

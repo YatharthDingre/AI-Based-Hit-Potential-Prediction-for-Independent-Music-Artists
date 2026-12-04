@@ -1,0 +1,1971 @@
+{% extends "home/base.html" %}
+
+{% block title %}Music AI — Acoustic Analysis Workspace{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ==============================================================================
+     CLEAN MINIMALIST LANDING & WORKSPACE THEME (FASTAPI PARITY + PODTALK SUITE)
+     ============================================================================== */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Center Stage Container */
+  .landing-hero-wrapper {
+    min-height: calc(80vh - 120px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  /* Minimal Upload Dropzone Card (Matches image-2.png exactly) */
+  .hero-dropzone-card {
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    background: #0d1017;
+    padding: 4.5rem 2.5rem;
+    text-align: center;
+    max-width: 880px;
+    width: 100%;
+    margin: 0 auto;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    position: relative;
+  }
+  .hero-dropzone-card:hover, .hero-dropzone-card.dragover {
+    border-color: #b4f53c !important;
+    background: rgba(180, 245, 60, 0.02) !important;
+    box-shadow: 0 0 35px rgba(180, 245, 60, 0.08);
+  }
+
+  /* Eyebrow Label */
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #94a3b8 !important;
+    margin-bottom: 0.85rem;
+  }
+
+  /* Main Headline */
+  .hero-headline {
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.6rem;
+  }
+
+  /* Subtitle */
+  .hero-subtitle {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    max-width: 520px;
+    margin: 0 auto 2rem auto;
+  }
+
+  /* Balanced Studio Lime Button (Tone Down Electric Glare) */
+  .btn-choose-audio {
+    background-color: #a3e635 !important;
+    color: #07080b !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    padding: 0.65rem 2rem !important;
+    border-radius: 9999px !important;
+    border: none !important;
+    box-shadow: 0 2px 10px rgba(163, 230, 53, 0.22);
+    display: inline-block;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+  }
+  .btn-choose-audio:hover {
+    background-color: #b4f53c !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(163, 230, 53, 0.35);
+  }
+  .btn-choose-audio:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 6px rgba(163, 230, 53, 0.2);
+  }
+
+  /* Hero Microcopy */
+  .hero-microcopy {
+    color: #94a3b8;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    margin-top: 1.5rem;
+    margin-bottom: 0;
+  }
+
+  /* Audio Player Card (Displayed after track selection) */
+  .audio-player-card {
+    background: #0d1017;
+    border: 1px solid #1f242d;
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 880px;
+    width: 100%;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+  }
+
+  .waveform-box {
+    background: #080a0f;
+    border: 1px solid #1a202c;
+    border-radius: 10px;
+    height: 80px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .waveform-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Custom Native Range Sliders: Dark Slate Track + Acid Lime Glow Thumb */
+  input[type="range"].custom-audio-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 5px;
+    background: #1f242d;
+    border-radius: 3px;
+    outline: none;
+    transition: background 0.2s ease;
+  }
+  input[type="range"].custom-audio-range:hover {
+    background: #2a3342;
+  }
+  input[type="range"].custom-audio-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b4f53c;
+    box-shadow: 0 0 10px rgba(180, 245, 60, 0.6);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="range"].custom-audio-range::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 14px rgba(180, 245, 60, 0.9);
+  }
+  input[type="range"].custom-audio-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b4f53c;
+    border: none;
+    box-shadow: 0 0 10px rgba(180, 245, 60, 0.6);
+    cursor: pointer;
+  }
+
+  /* Result Cards & Staggered Reveal */
+  .result-section-box {
+    background: #0d1017;
+    border: 1px solid #1f242d;
+    border-radius: 14px;
+    padding: 1.75rem;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .result-section-box:hover {
+    border-color: #2e3852;
+  }
+
+  /* 3D Kinetic Character Scroll Effect (Skiper UI / CharacterV1 Specification) */
+  .kinetic-scroll-title {
+    display: inline-block;
+    perspective: 600px;
+    -webkit-perspective: 600px;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .kinetic-char {
+    display: inline-block;
+    transform-origin: center center;
+    -webkit-transform-origin: center center;
+    will-change: transform, opacity;
+    transition: transform 0.04s ease-out, opacity 0.04s ease-out;
+  }
+  .kinetic-char.space-char {
+    display: inline-block;
+    width: 0.35em;
+  }
+
+  .hero-score-value {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #b4f53c;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-shadow: 0 0 35px rgba(180, 245, 60, 0.35);
+  }
+
+  /* Skiper 87 — Scroll with Fade Effect (Feathered Edge Masks & Viewport Fade) */
+  .scroll-fade-y {
+    position: relative;
+    overflow-y: auto;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+    scrollbar-width: thin;
+    scrollbar-color: #2a3342 transparent;
+  }
+
+  .scroll-fade-x {
+    position: relative;
+    overflow-x: auto;
+    mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    scrollbar-width: thin;
+    scrollbar-color: #2a3342 transparent;
+  }
+
+  /* Viewport Scroll Fade Transition (From Acoustic Analysis Report to the last) */
+  .scroll-fade-item {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .scroll-fade-item.fade-in-active {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  /* Classic Music Wave Equalizer Animation Overlay (Matches Skiper 25 dynamic equalizer feel) */
+  .podtalk-soundwave-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 8, 11, 0.9);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    text-align: center;
+  }
+  .podtalk-soundwave-overlay.active {
+    display: flex !important;
+  }
+
+  .classic-equalizer-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 32px;
+    background: rgba(17, 20, 31, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    margin-bottom: 2rem;
+  }
+  .classic-equalizer-bars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 72px;
+  }
+  .classic-equalizer-bars .eq-bar {
+    width: 6px;
+    min-height: 8px;
+    height: 14px;
+    background: #a3e635;
+    border-radius: 9999px;
+    box-shadow: 0 0 10px rgba(163, 230, 53, 0.35);
+    transition: height 0.11s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease;
+    display: inline-block;
+  }
+
+  /* Keyframe fallback wave animation */
+  @keyframes classic-eq-dance {
+    0%   { height: 10px; }
+    30%  { height: 56px; }
+    55%  { height: 22px; }
+    80%  { height: 68px; }
+    100% { height: 14px; }
+  }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(1)  { animation: classic-eq-dance 0.95s ease-in-out infinite alternate 0.05s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(2)  { animation: classic-eq-dance 1.15s ease-in-out infinite alternate 0.18s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(3)  { animation: classic-eq-dance 0.85s ease-in-out infinite alternate 0.32s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(4)  { animation: classic-eq-dance 1.25s ease-in-out infinite alternate 0.12s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(5)  { animation: classic-eq-dance 0.78s ease-in-out infinite alternate 0.45s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(6)  { animation: classic-eq-dance 1.05s ease-in-out infinite alternate 0.22s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(7)  { animation: classic-eq-dance 0.88s ease-in-out infinite alternate 0.38s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(8)  { animation: classic-eq-dance 1.20s ease-in-out infinite alternate 0.15s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(9)  { animation: classic-eq-dance 0.92s ease-in-out infinite alternate 0.48s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(10) { animation: classic-eq-dance 1.10s ease-in-out infinite alternate 0.28s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(11) { animation: classic-eq-dance 0.82s ease-in-out infinite alternate 0.52s; }
+
+  @keyframes gentle-equalizer { from { transform: scaleY(.55); } to { transform: scaleY(1.55); } }
+.classic-equalizer-bars.css-animated .eq-bar:nth-child(n) { height: 22px; animation: gentle-equalizer 0.8333s ease-in-out infinite alternate; }  .classic-equalizer-bars.css-animated .eq-bar:nth-child(3n+1) { animation-delay: -.17s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(3n+2) { animation-delay: -.42s; }
+  .classic-equalizer-bars.css-animated .eq-bar:nth-child(3n) { animation-delay: -.71s; }
+
+  .loader-status-ticker {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: #a3e635;
+    min-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  .loader-subtext {
+    color: #cbd5e1 !important;
+    font-size: 0.85rem;
+  }
+
+  /* High-Contrast Readability Classes (Dark & Light Theme) */
+  .analysis-status-text {
+    color: #cbd5e1 !important;
+    font-weight: 500;
+    font-size: 0.88rem;
+  }
+  .catalog-explore-link {
+    color: #94a3b8 !important;
+    font-weight: 500;
+    font-size: 0.88rem;
+    text-decoration: none !important;
+    transition: color 0.15s ease;
+  }
+  .catalog-explore-link:hover {
+    color: #ffffff !important;
+  }
+  .report-track-subtitle {
+    color: #cbd5e1 !important;
+    font-size: 0.88rem;
+    font-weight: 500;
+    word-break: break-word;
+    max-width: 650px;
+  }
+  .score-metric-sub {
+    color: #94a3b8 !important;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .report-explanation-text {
+    color: #cbd5e1 !important;
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+  .report-explanation-text strong {
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+  .report-context-container {
+    background: #0c0f17;
+    border: 1px solid #1f2533;
+  }
+  .report-context-copy {
+    color: #cbd5e1 !important;
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+  .report-context-heading {
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+  .section-lead-copy {
+    color: #cbd5e1 !important;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .table-head-cell {
+    color: #94a3b8 !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .table-meta-muted {
+    color: #94a3b8 !important;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .table-song-title {
+    color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  /* 30-Second Chunk Bars Track */
+  .chunk-bars-track {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 110px;
+    background: #080a0f;
+    border: 1px solid #1a202c;
+    border-radius: 10px;
+    padding: 10px;
+    overflow-x: auto;
+  }
+  .chunk-col {
+    flex: 1;
+    min-width: 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    cursor: pointer;
+  }
+  .chunk-col .chunk-bar {
+    width: 80%;
+    background: #1f242d;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.2s ease;
+  }
+  .chunk-col:hover .chunk-bar, .chunk-col.active .chunk-bar {
+    background: #60a5fa;
+  }
+  .chunk-col.peak .chunk-bar {
+    background: #a3e635 !important;
+    box-shadow: 0 0 12px rgba(163, 230, 53, 0.5);
+  }
+  .chunk-col.active-playing .chunk-bar {
+    background: #a3e635 !important;
+    box-shadow: 0 0 14px rgba(163, 230, 53, 0.7) !important;
+    transform: scaleY(1.08);
+  }
+  .chunk-col .chunk-label {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+
+  /* Keep the complete catalogue in one independently scrollable box. */
+  .catalog-table-scroll {
+    max-height: 420px;
+    overflow: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+    scrollbar-width: thin;
+    scrollbar-color: #68748a transparent;
+  }
+  .catalog-table-scroll #tracks-table { min-width: 760px; }
+  .catalog-table-scroll thead th { position: sticky; top: 0; z-index: 2; }
+  .catalog-table-scroll .catalog-actions { white-space: nowrap; }
+  .catalog-scroll-hint { font-size: .76rem; }
+
+  /* Long model dimension names must wrap inside the report card. */
+  .shap-dimension-badge {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.4;
+    border-radius: 1rem !important;
+    vertical-align: top;
+  }
+  #chunk-bars-container { height: 160px; mask-image: none; -webkit-mask-image: none; }
+  #chunk-bars-container .chunk-col { min-width: 70px; }
+  #chunk-bars-container .chunk-bar { flex-shrink: 0; }
+  .chunk-estimate { color: #d9f99d; font-size: .73rem; font-weight: 600; white-space: nowrap; margin-top: 3px; }
+  .metadata-dialog { width: min(94vw, 480px); border: 1px solid #343b49; border-radius: 16px; background: #10131a; color: #fff; padding: 1.5rem; }
+  .metadata-dialog::backdrop { background: rgba(0,0,0,.75); }
+  .metadata-dialog label { display: block; font-weight: 600; margin: .9rem 0 .3rem; }
+  .metadata-dialog input, .metadata-dialog select { display: block; width: 100%; padding: .65rem; border-radius: 8px; border: 1px solid #495264; background: #080a0f; color: #fff; }
+  .metadata-actions { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1.4rem; }
+  @media (prefers-reduced-motion: reduce) { .classic-equalizer-bars.css-animated .eq-bar { animation: none !important; height: 20px; } }
+
+  /* Skiper 25 Floating Music Equalizer Controller (Reference: Skiper UI #25 MusicToggleButton) */
+  .floating-music-toggle {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1040;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #11141f;
+    border: 1px solid #1f242d;
+    border-radius: 9999px;
+    padding: 12px 16px;
+    cursor: pointer;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.1);
+    transition: padding 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    user-select: none;
+  }
+  .floating-music-toggle:hover {
+    padding: 12px 22px;
+    transform: translateX(-50%) translateY(-2px);
+    border-color: #37425f;
+    background: #161b2a;
+  }
+  .floating-music-toggle:active {
+    transform: translateX(-50%) scale(0.93);
+  }
+
+  .music-bars-container {
+    display: flex;
+    align-items: center;
+    gap: 3.5px;
+    height: 18px;
+  }
+  .music-bar {
+    width: 2px;
+    background-color: #ffffff;
+    border-radius: 9999px;
+    transition: height 0.1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease;
+    height: 3px;
+    display: inline-block;
+  }
+
+  /* Playing state: animated equalizer and glow */
+  .floating-music-toggle.playing {
+    border-color: rgba(163, 230, 53, 0.45);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 16px rgba(163, 230, 53, 0.25);
+  }
+  .floating-music-toggle.playing .music-bar {
+    background-color: #a3e635;
+  }
+
+  /* Light Theme support */
+  .light-theme .classic-equalizer-wrapper {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12) !important;
+  }
+  .light-theme .classic-equalizer-bars .eq-bar {
+    background: #16a34a !important;
+    box-shadow: 0 0 8px rgba(22, 163, 74, 0.35) !important;
+  }
+  .light-theme .loader-status-ticker {
+    color: #16a34a !important;
+  }
+  .light-theme .loader-subtext {
+    color: #475569 !important;
+  }
+  .light-theme .analysis-status-text {
+    color: #334155 !important;
+  }
+  .light-theme .catalog-explore-link {
+    color: #64748b !important;
+  }
+  .light-theme .catalog-explore-link:hover {
+    color: #0f172a !important;
+  }
+  .light-theme .report-track-subtitle {
+    color: #475569 !important;
+  }
+  .light-theme .score-metric-sub {
+    color: #64748b !important;
+  }
+  .light-theme .report-explanation-text {
+    color: #475569 !important;
+  }
+  .light-theme .report-explanation-text strong {
+    color: #0f172a !important;
+  }
+  .light-theme .report-context-container {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+  }
+  .light-theme .report-context-copy {
+    color: #334155 !important;
+  }
+  .light-theme .report-context-heading {
+    color: #0f172a !important;
+  }
+  .light-theme .section-lead-copy {
+    color: #475569 !important;
+  }
+  .light-theme .table-head-cell {
+    color: #475569 !important;
+  }
+  .light-theme .table-meta-muted {
+    color: #64748b !important;
+  }
+  .light-theme .table-song-title {
+    color: #0f172a !important;
+  }
+  .light-theme .floating-music-toggle {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12), 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+  .light-theme .floating-music-toggle:hover {
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+  }
+  .light-theme .music-bar {
+    background-color: #0f172a !important;
+  }
+  .light-theme .floating-music-toggle.playing {
+    border-color: rgba(22, 163, 74, 0.45) !important;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12), 0 0 20px rgba(22, 163, 74, 0.25) !important;
+  }
+  .light-theme .floating-music-toggle.playing .music-bar {
+    background-color: #16a34a !important;
+  }
+  .light-theme .chunk-col.active-playing .chunk-bar {
+    background: #16a34a !important;
+    box-shadow: 0 0 16px rgba(22, 163, 74, 0.85) !important;
+    transform: scaleY(1.08);
+  }
+
+  /* Catalog Section */
+  .catalog-section {
+    padding-top: 2rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ==============================================================================
+     CLASSIC MUSIC WAVE EQUALIZER LOADING OVERLAY (Skiper 25 Dynamic Feel)
+     ============================================================================== -->
+<div id="podtalk-loader-modal" class="podtalk-soundwave-overlay" role="dialog" aria-modal="true" aria-label="Acoustic Analysis in progress">
+  <div class="classic-equalizer-wrapper">
+    <div class="classic-equalizer-bars css-animated" id="modal-equalizer-bars">
+      <span class="eq-bar" id="modal-eq-bar-1"></span>
+      <span class="eq-bar" id="modal-eq-bar-2"></span>
+      <span class="eq-bar" id="modal-eq-bar-3"></span>
+      <span class="eq-bar" id="modal-eq-bar-4"></span>
+      <span class="eq-bar" id="modal-eq-bar-5"></span>
+      <span class="eq-bar" id="modal-eq-bar-6"></span>
+      <span class="eq-bar" id="modal-eq-bar-7"></span>
+      <span class="eq-bar" id="modal-eq-bar-8"></span>
+      <span class="eq-bar" id="modal-eq-bar-9"></span>
+      <span class="eq-bar" id="modal-eq-bar-10"></span>
+      <span class="eq-bar" id="modal-eq-bar-11"></span>
+    </div>
+  </div>
+  <h3 class="h4 fw-bold text-white mb-2">Extracting Acoustic Dimensions</h3>
+  <p class="loader-status-ticker" id="podtalk-ticker-text">Decoding audio waveform &amp; spectral densities...</p>
+  <small class="loader-subtext mt-1">Evaluating TreeSHAP drivers and 30-second chunk temporal dynamics</small>
+</div>
+
+<!-- ==============================================================================
+     SECTION 1: ACOUSTIC INTELLIGENCE WORKSPACE (CLEAN LANDING SCREEN)
+     Matches FastAPI Screenshot (image-2.png) 1:1 on Initial Load
+     ============================================================================== -->
+<div class="landing-hero-wrapper" id="workspace">
+
+  <!-- 1. The Clean Center Dropzone Card (Matches image-2.png exactly) -->
+  <div id="hero-upload-card" class="hero-dropzone-card" tabindex="0" role="button" aria-label="Upload audio track">
+    <p class="hero-eyebrow">Acoustic Intelligence Workspace</p>
+    <h1 class="hero-headline">Start with your track.</h1>
+    <p class="hero-subtitle">Drop your MP3 or WAV to evaluate Future Listen Potential &amp; acoustic features.</p>
+    
+    <div>
+      <button id="choose-track-btn" type="button" class="btn-choose-audio">Choose audio</button>
+    </div>
+
+    <p class="hero-microcopy">
+      Or drop an audio file here.<br>
+      Up to 100 MiB (104,857,600 bytes).
+    </p>
+  </div>
+
+  <input id="audio-file-input" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" class="d-none">
+
+  <dialog id="metadata-dialog" class="metadata-dialog" aria-labelledby="metadata-heading">
+    <form id="metadata-form">
+      <h2 id="metadata-heading" class="h4 fw-bold">Track details</h2>
+      <p class="table-meta-muted">These details will be saved in your catalogue.</p>
+      <label for="metadata-title">Track title</label>
+      <input id="metadata-title" name="title" maxlength="255" required>
+      <label for="metadata-artist">Artist</label>
+      <input id="metadata-artist" name="artist" maxlength="255" required>
+      <label for="metadata-genre">Musical genre</label>
+      <select id="metadata-genre" name="genre" required>
+        <option value="">Choose a genre</option>
+        {% for g in genres %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}
+      </select>
+      {% if not genres %}<p class="text-warning mt-2">No genres exist yet. Add a genre in Django admin before analyzing.</p>{% endif %}
+      <div class="metadata-actions">
+        <button type="button" id="metadata-cancel" class="btn btn-outline-light">Cancel</button>
+        <button type="submit" class="btn-choose-audio">Save details</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 2. Interactive Minimalist Waveform Player (Revealed upon selecting an audio file) -->
+  <div id="audio-player-card" class="audio-player-card" style="display: none;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <p class="hero-eyebrow mb-1">Loaded Track</p>
+        <h3 id="current-track-name" class="h4 fw-bold text-white mb-0"></h3>
+        <small id="current-track-meta" class="table-meta-muted"></small>
+      </div>
+      <button id="edit-metadata-btn" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white">Edit details</button>
+      <button id="replace-audio-btn" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white">Choose another track</button>
+    </div>
+
+    <!-- Waveform Box -->
+    <div id="waveform-box" class="waveform-box mb-3" title="Click anywhere to seek">
+      <svg id="waveform-svg" viewBox="0 0 1000 64" preserveAspectRatio="none">
+        <path id="wave-base-path" fill="#1f242d"></path>
+        <path id="wave-played-path" fill="#60a5fa"></path>
+        <line id="wave-playhead-line" x1="0" x2="0" y1="0" y2="64" stroke="#a3e635" stroke-width="2.5"></line>
+      </svg>
+      <div id="waveform-loading-msg" class="table-meta-muted small position-absolute" style="left: 15px; top: 28px;">Rendering amplitude waveform…</div>
+    </div>
+
+    <!-- Transport Controls with Custom Dark/Lime Sliders -->
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <button id="play-pause-btn" class="btn btn-outline-light btn-sm rounded-pill px-3" type="button">Play</button>
+      <span class="text-white small font-monospace"><span id="time-current">0:00</span> / <span id="time-total">0:00</span></span>
+      
+      <span class="table-meta-muted small ms-2">Position</span>
+      <input id="seek-slider" type="range" class="custom-audio-range flex-grow-1 mx-2" min="0" max="100" value="0" step="0.1">
+      
+      <span class="table-meta-muted small">Volume</span>
+      <input id="volume-slider" type="range" class="custom-audio-range" min="0" max="1" step="0.05" value="1" style="width: 75px;">
+    </div>
+
+    <audio id="native-audio" preload="metadata" class="d-none"></audio>
+
+    <!-- Prominent "Analyze track" Action Bar (High Contrast Labels) -->
+    <div class="d-flex align-items-center justify-content-between pt-3 mt-4 border-top border-secondary border-opacity-25 flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <button id="start-analysis-btn" type="button" class="btn-choose-audio" style="padding: 0.65rem 2.2rem !important;">Analyze track</button>
+        <span id="analysis-status-pill" class="analysis-status-text">Ready to analyze.</span>
+      </div>
+      <button type="button" class="btn btn-link catalog-explore-link p-0" onclick="showCatalogSection(true)">Explore Database Catalog &darr;</button>
+    </div>
+  </div>
+
+  <!-- Inline Error Panel -->
+  <div id="inline-error-card" class="result-section-box mt-3 border-danger w-100" style="max-width: 880px; display: none;">
+    <h5 class="text-danger fw-bold mb-1">Analysis could not finish</h5>
+    <p id="inline-error-text" class="table-meta-muted mb-0"></p>
+  </div>
+
+</div>
+
+<!-- ==============================================================================
+     SECTION 2 & 3: BOX-BY-BOX STAGGERED RESULTS NARRATIVE
+     (Hidden until analysis completes, then animated via GSAP & Scroll-Fade)
+     ============================================================================== -->
+<section id="report-section" class="container mb-5" style="display: none; max-width: 920px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 scroll-fade-item">
+    <div>
+      <p class="hero-eyebrow mb-1">Analysis Complete</p>
+      <h2 class="h3 fw-bold text-white mb-0">Acoustic Analysis Report</h2>
+      <small id="report-track-sub" class="report-track-subtitle d-block mt-1"></small>
+    </div>
+    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-3 py-2 fw-semibold rounded-pill">✓ Model Scoring Verified</span>
+  </div>
+
+  <!-- Staggered Narrative Grid: Box 1 & Box 2 side-by-side -->
+  <div class="row g-4 mb-4">
+    <!-- BOX 1: Whole-Track Model Scorecard -->
+    <div class="col-lg-6 scroll-fade-item">
+      <div class="result-section-box h-100 d-flex flex-column justify-content-between" id="result-box-1">
+        <div>
+          <p class="hero-eyebrow">// WHOLE-TRACK ACOUSTIC MODEL</p>
+          <h3 class="h4 fw-bold text-white mb-3">Future Listen Potential</h3>
+
+          <div class="p-4 rounded-3 text-center mb-3" style="background: #080a0f; border: 1px solid #1f242d;">
+            <div class="hero-score-value mb-1" id="score-hero-display" style="color: #a3e635;">—</div>
+            <div class="score-metric-sub mb-1">Estimated Future Listen Proxy</div>
+            <div class="d-flex justify-content-center gap-2 mt-3">
+              <span id="score-tier-badge" class="badge bg-success bg-opacity-25 text-success px-3 py-1 fw-bold rounded-pill">High Potential</span>
+              <span class="badge bg-secondary bg-opacity-25 text-light px-3 py-1 font-monospace rounded-pill">Log: <strong id="score-log-display">—</strong></span>
+            </div>
+          </div>
+
+          <p class="report-explanation-text mb-0">
+            Estimated via <strong>HistGradientBoostingRegressor (410 extracted acoustic features)</strong>, calibrated against 95,311 development tracks in the FMA benchmark.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOX 2: TreeSHAP Explainability Note -->
+    <div class="col-lg-6 scroll-fade-item">
+      <div class="result-section-box h-100 d-flex flex-column justify-content-between" id="result-box-2">
+        <div>
+          <p class="hero-eyebrow">// TREESHAP EXPLAINABILITY</p>
+          <h3 class="h4 fw-bold text-white mb-3">Acoustic Model Note</h3>
+
+          <div class="mb-3">
+            <span class="badge bg-primary bg-opacity-25 text-info border border-primary border-opacity-50 px-3 py-2 fs-6 rounded-pill shap-dimension-badge">
+              Influential Dimension: <strong id="shap-family-name">Spectral Timbre</strong>
+            </span>
+          </div>
+
+          <div class="p-3 rounded-2 mb-3" style="background: #080a0f; border: 1px solid #1f242d;">
+            <p id="shap-message-content" class="text-white mb-0" style="line-height: 1.6; font-size: 0.92rem;">
+              Evaluating acoustic features against reference baselines...
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2 report-context-container">
+          <small class="report-context-copy d-block">
+            <strong class="report-context-heading">Scientific Context:</strong> Computed using TreeSHAP over 6 fixed background distributions to explain acoustic feature variance relative to the training baseline.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOX 3: 30-Second Chunk Temporal Dynamics Timeline -->
+  <div class="result-section-box mb-4 scroll-fade-item" id="result-box-3">
+    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+      <div>
+        <p class="hero-eyebrow">// TEMPORAL DYNAMICS</p>
+        <h3 class="h4 fw-bold text-white mb-0">Chunk-Level Listen Estimates</h3>
+      </div>
+      <span class="badge bg-secondary bg-opacity-25 text-light font-monospace rounded-pill" id="chunk-meta-pill">30-Second Consecutive Windows</span>
+    </div>
+    <p class="section-lead-copy mb-3">Estimated parent-song listen potential inferred from each window, not actual or guaranteed plays. Select a window to play it.</p>
+
+    <!-- Chunk Bars Track (With Skiper 87 Horizontal Feathered Scroll Fade Mask) -->
+    <div id="chunk-bars-container" class="chunk-bars-track mb-3 scroll-fade-x"></div>
+
+    <div id="chunk-peak-indicator" class="p-3 rounded-2 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background: rgba(163, 230, 53, 0.08); border: 1px solid rgba(163, 230, 53, 0.25); display: none !important;">
+      <div>
+        <strong style="color: #a3e635;">Peak Hook Window Identified:</strong>
+        <span id="chunk-peak-text" class="text-white ms-1"></span>
+      </div>
+      <span id="chunk-peak-score" class="badge bg-success bg-opacity-25 text-success px-3 py-1 rounded-pill"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================================================================
+     SECTION 4: DATABASE CATALOG & GENRE TAXONOMY
+     (Initially hidden; accessible via the 3-line menu or upon analysis completion)
+     ============================================================================== -->
+<section id="catalog-section" class="catalog-section container mb-5" style="display: none; max-width: 960px;">
+  <div class="row mb-4 align-items-center scroll-fade-item">
+    <div class="col-md-7">
+      <p class="hero-eyebrow">// DATABASE PERSISTENCE</p>
+      <h2 class="h3 fw-bold mb-1 text-white">Catalog &amp; Genre Taxonomy</h2>
+      <p class="section-lead-copy mb-0">Browse stored audio records, filter by musical genre taxonomy, and review listen potential estimates.</p>
+    </div>
+    <div class="col-md-5 text-md-end mt-3 mt-md-0">
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" type="button" onclick="focusUploadZone()">
+        &uarr; Upload Another Track
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Genre Filter Badges Bar -->
+    <div class="col-12 mb-2 scroll-fade-item">
+      <div class="p-3 rounded-3" style="background: #0d1017; border: 1px solid #1f242d;">
+        <span class="table-meta-muted me-2 text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em;">Quick Filter:</span>
+        <button class="genre-filter-tag active" data-filter-genre="all" onclick="filterCatalogByGenre('all')">All Genres</button>
+        {% for g in genres %}
+          <button class="genre-filter-tag" data-filter-genre="{{ g.code }}" onclick="filterCatalogByGenre('{{ g.code|escapejs }}')">{{ g.name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- MAIN COLUMN: Search Bar & Tracks Table -->
+    <div class="col-12">
+      <!-- Search Bar -->
+      <div class="mb-3 scroll-fade-item">
+        <input type="text" id="live-search-input" class="form-control text-white" placeholder="Search track name, artist, or genre in real-time..." style="background: #0d1017; border: 1px solid #1f242d; border-radius: 10px; padding: 0.65rem 1rem;">
+      </div>
+
+      <p class="table-meta-muted catalog-scroll-hint mb-2">Scroll inside the box to see all tracks. On narrow screens, scroll horizontally for actions.</p>
+      <!-- One scrollable catalogue box, without a mask hiding the first or last rows. -->
+      <div id="catalog-table-wrapper" class="overflow-hidden rounded-3" style="background: #0d1017; border: 1px solid #1f242d;">
+        {% if songs %}
+        <div class="catalog-table-scroll" data-lenis-prevent tabindex="0" role="region" aria-label="Track catalogue; scroll to see all tracks">
+          <table class="table table-custom align-middle mb-0" id="tracks-table">
+            <thead>
+              <tr style="border-bottom: 1px solid #1f242d;">
+                <th scope="col" class="ps-4 table-head-cell">Track &amp; Artist</th>
+                <th scope="col" class="table-head-cell">Genre</th>
+                <th scope="col" class="table-head-cell">Future Listen Potential</th>
+                <th scope="col" class="table-head-cell">Status</th>
+                <th scope="col" class="text-end pe-4 table-head-cell">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in songs %}
+              <tr class="song-row" data-genre-code="{{ s.genre.code|default:'unassigned' }}" data-search-text="{{ s.title|lower }} {{ s.artist|lower }} {{ s.genre.name|default:''|lower }}" style="border-bottom: 1px solid #161b26;">
+                <td class="ps-4">
+                  <div class="fw-bold text-white table-song-title">{{ s.title }}</div>
+                  <small class="table-meta-muted">{{ s.artist|default:"Independent Artist" }}</small>
+                </td>
+                <td>
+                  {% if s.genre %}
+                    <span class="badge bg-primary bg-opacity-25 text-info rounded-pill px-3 py-1">{{ s.genre.name }}</span>
+                  {% else %}
+                    <span class="table-meta-muted small">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.listen_potential_score %}
+                    <span class="fw-bold" style="color: #a3e635; font-size: 1.05rem;">{{ s.listen_potential_score|floatformat:0 }}</span>
+                    <small class="table-meta-muted d-block" style="font-size: 0.72rem;">{{ s.listen_potential_tier }}</small>
+                  {% else %}
+                    <span class="table-meta-muted small">Pending</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.status == 'completed' %}
+                    <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-2 py-1 small">● Completed</span>
+                  {% elif s.status == 'failed' %}
+                    <span class="badge bg-danger bg-opacity-25 text-danger rounded-pill px-2 py-1 small">● Failed</span>
+                  {% else %}
+                    <span class="badge bg-warning bg-opacity-25 text-warning rounded-pill px-2 py-1 small">● Processing</span>
+                  {% endif %}
+                </td>
+                <td class="text-end pe-4 catalog-actions">
+                  <a href="{% url 'song_detail' s.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 text-white me-1">View</a>
+                  <a href="{% url 'song_edit' s.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1 text-white me-1">Edit</a>
+                  <a href="{% url 'song_delete' s.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1" title="Delete record">&times;</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center table-meta-muted">
+          <p class="mb-1 fw-semibold text-white">No analyzed audio tracks in database yet.</p>
+          <p class="small mb-0">Drop your first audio track in the workspace above to generate acoustic predictions.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skiper 25 Floating Music Equalizer Controller (Reference: Skiper UI #25 MusicToggleButton) -->
+<div id="floating-music-toggle" class="floating-music-toggle" style="display: none;" role="button" tabindex="0" aria-label="Toggle Audio Playback" title="Play / Stop Music">
+  <div class="music-bars-container">
+    <span class="music-bar" id="music-bar-1"></span>
+    <span class="music-bar" id="music-bar-2"></span>
+    <span class="music-bar" id="music-bar-3"></span>
+    <span class="music-bar" id="music-bar-4"></span>
+    <span class="music-bar" id="music-bar-5"></span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  'use strict';
+
+  // A page refresh starts a fresh, uncluttered workspace. Catalogue links from
+  // other pages still work on normal navigation (they are not reloads).
+  const navigationEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  const isPageReload = navigationEntry && navigationEntry.type === 'reload';
+  if (isPageReload) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+    window.addEventListener('load', () => window.scrollTo(0, 0), { once: true });
+  }
+
+  // Elements
+  const heroUploadCard = document.getElementById('hero-upload-card');
+  const chooseTrackBtn = document.getElementById('choose-track-btn');
+  const audioFileInput = document.getElementById('audio-file-input');
+  const audioPlayerCard = document.getElementById('audio-player-card');
+  const replaceAudioBtn = document.getElementById('replace-audio-btn');
+  const currentTrackName = document.getElementById('current-track-name');
+  const currentTrackMeta = document.getElementById('current-track-meta');
+
+  // Player Elements
+  const nativeAudio = document.getElementById('native-audio');
+  const playPauseBtn = document.getElementById('play-pause-btn');
+  const timeCurrent = document.getElementById('time-current');
+  const timeTotal = document.getElementById('time-total');
+  const seekSlider = document.getElementById('seek-slider');
+  const volumeSlider = document.getElementById('volume-slider');
+  const waveformSvg = document.getElementById('waveform-svg');
+  const waveBasePath = document.getElementById('wave-base-path');
+  const wavePlayedPath = document.getElementById('wave-played-path');
+  const wavePlayheadLine = document.getElementById('wave-playhead-line');
+  const waveformLoadingMsg = document.getElementById('waveform-loading-msg');
+  const waveformBox = document.getElementById('waveform-box');
+
+  // Analysis Trigger & Modal Elements
+  const startAnalysisBtn = document.getElementById('start-analysis-btn');
+  const analysisStatusPill = document.getElementById('analysis-status-pill');
+  const podtalkLoaderModal = document.getElementById('podtalk-loader-modal');
+  const podtalkTickerText = document.getElementById('podtalk-ticker-text');
+  const reportSection = document.getElementById('report-section');
+  const inlineErrorCard = document.getElementById('inline-error-card');
+  const inlineErrorText = document.getElementById('inline-error-text');
+
+  // Results Elements
+  const scoreHeroDisplay = document.getElementById('score-hero-display');
+  const scoreTierBadge = document.getElementById('score-tier-badge');
+  const scoreLogDisplay = document.getElementById('score-log-display');
+  const shapFamilyName = document.getElementById('shap-family-name');
+  const shapMessageContent = document.getElementById('shap-message-content');
+  const reportTrackSub = document.getElementById('report-track-sub');
+  const chunkBarsContainer = document.getElementById('chunk-bars-container');
+  const chunkPeakIndicator = document.getElementById('chunk-peak-indicator');
+  const chunkPeakText = document.getElementById('chunk-peak-text');
+  const chunkPeakScore = document.getElementById('chunk-peak-score');
+
+  const metadataDialog = document.getElementById('metadata-dialog');
+  const metadataForm = document.getElementById('metadata-form');
+  const titleInput = document.getElementById('metadata-title');
+  const artistInput = document.getElementById('metadata-artist');
+  const genreInput = document.getElementById('metadata-genre');
+  let pendingFile = null;
+  let activeMetadata = null;
+  document.getElementById('metadata-cancel').addEventListener('click', () => metadataDialog.close());
+  metadataDialog.addEventListener('close', () => { pendingFile = null; audioFileInput.value = ''; });
+  document.getElementById('edit-metadata-btn').addEventListener('click', () => {
+    if (!activeFile || !activeMetadata) return;
+    pendingFile = activeFile;
+    titleInput.value = activeMetadata.title;
+    artistInput.value = activeMetadata.artist;
+    genreInput.value = activeMetadata.genre;
+    metadataDialog.showModal();
+  });
+  metadataForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = titleInput.value.trim(), artist = artistInput.value.trim();
+    if (!title || !artist) { (title ? artistInput : titleInput).setCustomValidity('Please enter a value, not just spaces.'); metadataForm.reportValidity(); return; }
+    if (!pendingFile) return;
+    activeMetadata = { title, artist, genre: genreInput.value, genreName: genreInput.selectedOptions[0].textContent };
+    const file = pendingFile;
+    metadataDialog.close();
+    loadSelectedFile(file);
+  });
+  [titleInput, artistInput].forEach(input => input.addEventListener('input', () => input.setCustomValidity('')));
+
+  let activeFile = null;
+  let activeAudioUrl = null;
+  let audioBuffer = null;
+  let tickerInterval = null;
+
+  // Skiper 25 Floating Music Equalizer Controller Elements & State
+  const floatingMusicToggle = document.getElementById('floating-music-toggle');
+  const musicBars = [
+    document.getElementById('music-bar-1'),
+    document.getElementById('music-bar-2'),
+    document.getElementById('music-bar-3'),
+    document.getElementById('music-bar-4'),
+    document.getElementById('music-bar-5')
+  ];
+  let equalizerInterval = null;
+  let currentPlaybackMode = 'full'; // 'full' or 'chunk'
+  let activeChunkStart = null;
+  let activeChunkEnd = null;
+  let activeChunkIndex = null;
+
+  function setEqualizerPlaying(playing) {
+    if (playing) {
+      if (floatingMusicToggle) floatingMusicToggle.classList.add('playing');
+      if (!equalizerInterval) {
+        equalizerInterval = setInterval(() => {
+          musicBars.forEach(bar => {
+            if (bar) {
+              const randH = Math.max(4, Math.floor((Math.random() * 0.8 + 0.2) * 16));
+              bar.style.height = `${randH}px`;
+            }
+          });
+        }, 100);
+      }
+    } else {
+      if (floatingMusicToggle) floatingMusicToggle.classList.remove('playing');
+      if (equalizerInterval) {
+        clearInterval(equalizerInterval);
+        equalizerInterval = null;
+      }
+      musicBars.forEach(bar => {
+        if (bar) bar.style.height = '3px';
+      });
+    }
+  }
+
+  // Floating button click toggles playback
+  if (floatingMusicToggle) {
+    floatingMusicToggle.addEventListener('click', () => {
+      if (!nativeAudio || !nativeAudio.src) return;
+
+      if (!nativeAudio.paused) {
+        // Stop audio
+        nativeAudio.pause();
+        if (playPauseBtn) playPauseBtn.textContent = 'Play';
+        setEqualizerPlaying(false);
+      } else {
+        // Play audio
+        if (currentPlaybackMode === 'chunk' && activeChunkStart !== null) {
+          if (nativeAudio.currentTime < activeChunkStart || (activeChunkEnd && nativeAudio.currentTime >= activeChunkEnd)) {
+            nativeAudio.currentTime = activeChunkStart;
+          }
+        }
+        nativeAudio.play();
+        if (playPauseBtn) playPauseBtn.textContent = 'Pause';
+        setEqualizerPlaying(true);
+      }
+    });
+
+    floatingMusicToggle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        floatingMusicToggle.click();
+      }
+    });
+  }
+
+  // Analysis Stages Progress Ticker Messages
+  const ANALYSIS_STAGES = [
+    "Decoding audio waveform & spectral densities...",
+    "Extracting 410 harmonic, timbral & rhythmic dimensions...",
+    "Executing HistGradientBoosting regression inference...",
+    "Evaluating TreeSHAP attribution relative to catalog baselines...",
+    "Computing 30-second chunk temporal dynamics..."
+  ];
+
+  // File Selection Triggers
+  if (chooseTrackBtn) {
+    chooseTrackBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioFileInput.click();
+    });
+  }
+
+  if (heroUploadCard) {
+    heroUploadCard.addEventListener('click', () => {
+      audioFileInput.click();
+    });
+
+    heroUploadCard.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      heroUploadCard.classList.add('dragover');
+    });
+
+    heroUploadCard.addEventListener('dragleave', () => {
+      heroUploadCard.classList.remove('dragover');
+    });
+
+    heroUploadCard.addEventListener('drop', (e) => {
+      e.preventDefault();
+      heroUploadCard.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  if (audioFileInput) {
+    audioFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleFileSelect(e.target.files[0]);
+      }
+    });
+  }
+
+  if (replaceAudioBtn) {
+    replaceAudioBtn.addEventListener('click', () => {
+      audioFileInput.click();
+    });
+  }
+
+  // Handle Selected Audio File
+  function handleFileSelect(file) {
+    if (!file) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext !== 'mp3' && ext !== 'wav') {
+      alert("Please select a supported audio format (.mp3 or .wav).");
+      return;
+    }
+
+    if (file.size > 104857600) { alert('Please choose a file no larger than 100 MiB.'); audioFileInput.value = ''; return; }
+    pendingFile = file;
+    titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
+    artistInput.value = '';
+    genreInput.value = '';
+    titleInput.setCustomValidity(''); artistInput.setCustomValidity('');
+    metadataDialog.showModal();
+  }
+
+  function loadSelectedFile(file) {
+    activeFile = file;
+
+    if (activeAudioUrl) {
+      URL.revokeObjectURL(activeAudioUrl);
+    }
+    activeAudioUrl = URL.createObjectURL(file);
+
+    // Update Player UI
+    currentTrackName.textContent = activeMetadata.title;
+    const mbSize = (file.size / (1024 * 1024)).toFixed(2);
+    currentTrackMeta.textContent = `${activeMetadata.artist} • ${activeMetadata.genreName} • ${file.name} • ${mbSize} MiB`;
+
+    // Switch view from clean hero to player
+    heroUploadCard.style.display = 'none';
+    audioPlayerCard.style.display = 'block';
+    if (floatingMusicToggle) floatingMusicToggle.style.display = 'inline-flex';
+    if (inlineErrorCard) inlineErrorCard.style.display = 'none';
+    if (reportSection) reportSection.style.display = 'none';
+
+    // Load Audio Element
+    nativeAudio.src = activeAudioUrl;
+    nativeAudio.load();
+
+    // Render Waveform Canvas
+    renderWaveformFromFile(file);
+  }
+
+  // Generate Amplitude Peaks for Waveform SVG
+  function renderWaveformFromFile(file) {
+    waveformLoadingMsg.style.display = 'block';
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      const arrayBuffer = e.target.result;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        waveformLoadingMsg.textContent = "Waveform preview unavailable";
+        return;
+      }
+
+      const audioCtx = new AudioCtx();
+      audioCtx.decodeAudioData(arrayBuffer, function(buffer) {
+        audioBuffer = buffer;
+        waveformLoadingMsg.style.display = 'none';
+        buildWaveformPaths(buffer);
+      }, function() {
+        waveformLoadingMsg.textContent = "Audio preview ready";
+      });
+    };
+
+    reader.readAsArrayBuffer(file);
+  }
+
+  function buildWaveformPaths(buffer) {
+    const rawData = buffer.getChannelData(0);
+    const samples = 200;
+    const blockSize = Math.floor(rawData.length / samples);
+    const peaks = [];
+
+    for (let i = 0; i < samples; i++) {
+      let blockStart = blockSize * i;
+      let sum = 0;
+      for (let j = 0; j < blockSize; j++) {
+        sum += Math.abs(rawData[blockStart + j]);
+      }
+      peaks.push(sum / blockSize);
+    }
+
+    const maxPeak = Math.max(...peaks) || 1;
+    const normalized = peaks.map(p => p / maxPeak);
+
+    const totalWidth = 1000;
+    const height = 64;
+    const midY = height / 2;
+    const step = totalWidth / samples;
+
+    let pathD = `M 0 ${midY} `;
+    for (let i = 0; i < samples; i++) {
+      const x = i * step;
+      const h = Math.max(3, normalized[i] * (height - 8));
+      pathD += `M ${x} ${midY - h / 2} L ${x} ${midY + h / 2} `;
+    }
+
+    waveBasePath.setAttribute('d', pathD);
+    wavePlayedPath.setAttribute('d', pathD);
+    wavePlayedPath.setAttribute('clip-path', 'url(#played-clip)');
+
+    // Ensure clip path exists
+    let clip = document.getElementById('played-clip');
+    if (!clip) {
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+      clip.setAttribute('id', 'played-clip');
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('id', 'clip-rect');
+      rect.setAttribute('x', '0');
+      rect.setAttribute('y', '0');
+      rect.setAttribute('width', '0');
+      rect.setAttribute('height', '64');
+      clip.appendChild(rect);
+      defs.appendChild(clip);
+      waveformSvg.prepend(defs);
+    }
+  }
+
+  // Audio Play / Pause Transport
+  if (playPauseBtn) {
+    playPauseBtn.addEventListener('click', () => {
+      if (nativeAudio.paused) {
+        currentPlaybackMode = 'full';
+        document.querySelectorAll('.chunk-col').forEach(c => c.classList.remove('active-playing'));
+        nativeAudio.play();
+        playPauseBtn.textContent = 'Pause';
+        setEqualizerPlaying(true);
+      } else {
+        nativeAudio.pause();
+        playPauseBtn.textContent = 'Play';
+        setEqualizerPlaying(false);
+      }
+    });
+  }
+
+  // Audio Time Update & Playhead Scrubber
+  if (nativeAudio) {
+    nativeAudio.addEventListener('timeupdate', () => {
+      if (!nativeAudio.duration) return;
+      const cur = nativeAudio.currentTime;
+      const dur = nativeAudio.duration;
+      timeCurrent.textContent = formatTime(cur);
+      timeTotal.textContent = formatTime(dur);
+
+      const percent = (cur / dur) * 100;
+      seekSlider.value = percent;
+
+      // Update SVG Playhead line & played wave
+      const svgX = (cur / dur) * 1000;
+      if (wavePlayheadLine) {
+        wavePlayheadLine.setAttribute('x1', svgX);
+        wavePlayheadLine.setAttribute('x2', svgX);
+      }
+      const clipRect = document.getElementById('clip-rect');
+      if (clipRect) {
+        clipRect.setAttribute('width', svgX);
+      }
+
+      // In chunk mode, check boundary and pause automatically at chunk end
+      if (currentPlaybackMode === 'chunk' && activeChunkEnd !== null) {
+        if (cur >= activeChunkEnd) {
+          nativeAudio.pause();
+          if (playPauseBtn) playPauseBtn.textContent = 'Play';
+          setEqualizerPlaying(false);
+          document.querySelectorAll('.chunk-col').forEach(c => c.classList.remove('active-playing'));
+          activeChunkEnd = null;
+        }
+      }
+    });
+
+    nativeAudio.addEventListener('loadedmetadata', () => {
+      timeTotal.textContent = formatTime(nativeAudio.duration);
+    });
+
+    nativeAudio.addEventListener('ended', () => {
+      if (playPauseBtn) playPauseBtn.textContent = 'Play';
+      setEqualizerPlaying(false);
+      document.querySelectorAll('.chunk-col').forEach(c => c.classList.remove('active-playing'));
+    });
+  }
+
+  // Waveform Click Seeking
+  if (waveformBox) {
+    waveformBox.addEventListener('click', (e) => {
+      if (!nativeAudio.duration) return;
+      const rect = waveformBox.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const frac = clickX / rect.width;
+      nativeAudio.currentTime = frac * nativeAudio.duration;
+    });
+  }
+
+  // Seek Slider Input
+  if (seekSlider) {
+    seekSlider.addEventListener('input', (e) => {
+      if (!nativeAudio.duration) return;
+      nativeAudio.currentTime = (e.target.value / 100) * nativeAudio.duration;
+    });
+  }
+
+  // Volume Slider Input
+  if (volumeSlider) {
+    volumeSlider.addEventListener('input', (e) => {
+      nativeAudio.volume = e.target.value;
+    });
+  }
+
+  function formatTime(sec) {
+    if (isNaN(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  // ==============================================================================
+  // ASYNCHRONOUS ANALYSIS ENGINE & DUAL-ENDPOINT FALLBACK
+  // ==============================================================================
+  if (startAnalysisBtn) {
+    startAnalysisBtn.addEventListener('click', () => {
+      if (!activeFile) {
+        alert("Please choose an audio track first.");
+        return;
+      }
+      triggerAnalysis(activeFile);
+    });
+  }
+
+  // Gentle, continuous waves instead of rapid random jumps.
+  function startModalEqualizer() {
+    const container = document.getElementById('modal-equalizer-bars');
+    if (container) container.classList.add('css-animated');
+  }
+  function stopModalEqualizer() {
+    const container = document.getElementById('modal-equalizer-bars');
+    if (container) container.classList.remove('css-animated');
+  }
+
+  function triggerAnalysis(file) {
+    // Show Living Podtalk Sound Wave Animation Modal
+    if (podtalkLoaderModal) {
+      podtalkLoaderModal.classList.add('active');
+    }
+    startModalEqualizer();
+
+    // Start Technical Progress Ticker
+    let stageIdx = 0;
+    if (podtalkTickerText) {
+      podtalkTickerText.textContent = ANALYSIS_STAGES[0];
+      clearInterval(tickerInterval);
+      tickerInterval = setInterval(() => {
+        stageIdx = (stageIdx + 1) % ANALYSIS_STAGES.length;
+        podtalkTickerText.textContent = ANALYSIS_STAGES[stageIdx];
+      }, 2600);
+    }
+
+    startAnalysisBtn.disabled = true;
+    startAnalysisBtn.textContent = "Analyzing…";
+    analysisStatusPill.textContent = "Extracting acoustic dimensions…";
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', activeMetadata.title);
+    formData.append('artist', activeMetadata.artist);
+    formData.append('genre', activeMetadata.genre);
+
+    // Always go through Django: it saves metadata and owns the FastAPI request.
+    fetch("{% url 'analyze_audio_api' %}", { method: 'POST', body: formData })
+      .then(async res => {
+        let data;
+        try { data = await res.json(); } catch (_) { throw new Error(`Server returned HTTP ${res.status}.`); }
+        if (!res.ok) throw new Error(data.detail || data.error || `Server returned HTTP ${res.status}.`);
+        return data;
+      })
+      .then(data => { stopLoader(); renderAnalysisReport(data); refreshCatalog(); })
+      .catch(err => { stopLoader(); analysisStatusPill.textContent = 'Analysis failed.'; showError('Analysis failed: ' + err.message); });
+  }
+
+  // The server rendered the original page before this upload; fetch its fresh table.
+  async function refreshCatalog() {
+    try {
+      const response = await fetch("{% url 'song_list' %}", { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Catalogue refresh failed');
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const fresh = doc.getElementById('catalog-table-wrapper');
+      const current = document.getElementById('catalog-table-wrapper');
+      if (!fresh || !current) throw new Error('Catalogue table not found');
+      current.innerHTML = fresh.innerHTML;
+      applyCatalogFilters();
+    } catch (_) {
+      analysisStatusPill.textContent = 'Saved. Refresh the page to update the catalogue.';
+    }
+  }
+
+  function stopLoader() {
+    stopModalEqualizer();
+    clearInterval(tickerInterval);
+    if (podtalkLoaderModal) {
+      podtalkLoaderModal.classList.remove('active');
+    }
+    startAnalysisBtn.disabled = false;
+    startAnalysisBtn.textContent = "Analyze track";
+    analysisStatusPill.textContent = "Analysis complete.";
+  }
+
+  function showError(msg) {
+    if (inlineErrorCard && inlineErrorText) {
+      inlineErrorText.textContent = msg;
+      inlineErrorCard.style.display = 'block';
+      inlineErrorCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert(msg);
+    }
+  }
+
+  // ==============================================================================
+  // GSAP STAGGERED BOX-BY-BOX RESULTS REVEAL
+  // ==============================================================================
+  function renderAnalysisReport(data) {
+    if (!data) return;
+
+    // 1. Populate Box 1: Core Listen Potential Metric (Animated via NumberFlow)
+    const primary = data.primary_prediction || {};
+    const rawScore = primary.estimated_listen_potential || data.listen_potential_score || 0;
+    const scoreVal = Math.round(Number(rawScore));
+
+    // Animate ONLY this Future Listen Potential Score
+    animateNumberFlowScore(scoreVal);
+    setupScoreInViewReplay(scoreVal);
+
+    const logScore = primary.log_prediction || (scoreVal > 0 ? Math.log1p(scoreVal).toFixed(2) : "—");
+    scoreLogDisplay.textContent = typeof logScore === 'number' ? logScore.toFixed(2) : logScore;
+
+    // Tier badge
+    let tierText = "Moderate Potential";
+    if (scoreVal >= 1500) tierText = "High Potential";
+    else if (scoreVal < 500) tierText = "Emerging Catalog";
+    scoreTierBadge.textContent = tierText;
+
+    // 2. Populate Box 2: TreeSHAP Acoustic Driver
+    const shap = data.primary_shap_explanation || {};
+    shapFamilyName.textContent = shap.feature_family || "Spectral Timbre";
+    shapMessageContent.textContent = shap.message || "Acoustic distribution shows balanced spectral energy and dynamic headroom relative to catalog benchmarks.";
+
+    if (reportTrackSub) {
+      reportTrackSub.textContent = `${data.title || activeMetadata.title} • ${data.artist || activeMetadata.artist} • ${data.genre || activeMetadata.genreName}`;
+    }
+
+    // 3. Populate Box 3: 30-Second Chunk Temporal Dynamics
+    const chunkData = data.chunk_prediction || {};
+    let chunks = chunkData.chunks || [];
+    if (!chunks.length && chunkData.prediction_mode === 'single_audio') {
+      chunks = [{ start_sec: 0, end_sec: chunkData.actual_audio_duration_sec ?? chunkData.audio_duration_sec ?? 0,
+        estimated_parent_log_listens_from_chunk: chunkData.estimated_parent_log_listens,
+        estimated_parent_listens_proxy: chunkData.estimated_parent_listens_proxy }];
+    }
+    renderChunkBars(chunks);
+
+    // Make report section visible
+    reportSection.style.display = 'block';
+
+    // Initialize 3D kinetic character scroll titles & viewport fade
+    initKineticScrollTitles();
+    setTimeout(initScrollFadeObserver, 60);
+    initKineticScrollTitles();
+
+    // GSAP Staggered Reveal Animation
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo('#report-section', 
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
+      );
+      gsap.fromTo(['#result-box-1', '#result-box-2'], 
+        { opacity: 0, y: 25 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.15, ease: "power2.out", delay: 0.2 }
+      );
+      gsap.fromTo('#result-box-3', 
+        { opacity: 0, y: 25 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", delay: 0.4 }
+      );
+    }
+
+    // Also automatically make the catalog table visible so the user can see it saved
+    showCatalogSection(false);
+
+    // Scroll to Report
+    reportSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Render 30-Second Chunk Bars
+  function renderChunkBars(chunks) {
+    chunkBarsContainer.innerHTML = '';
+    if (chunkPeakIndicator) chunkPeakIndicator.style.setProperty('display', 'none', 'important');
+    if (!chunks || chunks.length === 0) {
+      chunkBarsContainer.innerHTML = '<div class="text-muted small p-3">No window estimates are available for this analysis.</div>';
+      return;
+    }
+
+    const scoreOf = c => typeof c.estimated_parent_log_listens_from_chunk === 'number' && Number.isFinite(c.estimated_parent_log_listens_from_chunk) ? c.estimated_parent_log_listens_from_chunk : null;
+    const proxyOf = c => {
+      if (typeof c.estimated_parent_listens_proxy === 'number' && Number.isFinite(c.estimated_parent_listens_proxy) && c.estimated_parent_listens_proxy >= 0) return Math.round(c.estimated_parent_listens_proxy);
+      const log = scoreOf(c);
+      if (log === null) return null;
+      const inverse = Math.expm1(log);
+      return Number.isFinite(inverse) ? Math.max(0, Math.round(inverse)) : null;
+    };
+    const validScores = chunks.map(scoreOf).filter(n => n !== null);
+    const maxScore = validScores.length ? Math.max(...validScores) : null;
+    const minScore = validScores.length ? Math.min(...validScores) : null;
+    const peakIdx = maxScore === null ? -1 : chunks.findIndex(c => scoreOf(c) === maxScore);
+    const range = maxScore === null ? 1 : (maxScore - minScore || 1);
+    if (chunkPeakIndicator) chunkPeakIndicator.style.setProperty('display', 'none', 'important');
+
+    chunks.forEach((chunk, idx) => {
+      const col = document.createElement('div');
+      col.className = 'chunk-col' + (idx === peakIdx ? ' peak' : '');
+      const score = scoreOf(chunk);
+      const proxy = proxyOf(chunk);
+      const formatted = proxy === null ? 'N/A' : proxy.toLocaleString();
+      col.title = `Window ${idx+1}: ${formatTime(chunk.start_sec)} - ${formatTime(chunk.end_sec)}; estimated parent-song listen proxy: ${formatted}`;
+      const heightPercent = score === null ? 20 : Math.max(20, Math.min(75, ((score - minScore) / range) * 55 + 20));
+      const bar = document.createElement('div');
+      bar.className = 'chunk-bar';
+      bar.style.height = `${heightPercent}%`;
+      const label = document.createElement('div');
+      label.className = 'chunk-label';
+      label.textContent = `${Math.floor(Number(chunk.start_sec) || 0)}s`;
+      const estimate = document.createElement('div');
+      estimate.className = 'chunk-estimate';
+      estimate.textContent = proxy === null ? 'N/A' : `≈ ${formatted}`;
+      col.append(bar, label, estimate);
+
+      // Clicking chunk seeks audio to that position, selects it, and starts playback
+      col.addEventListener('click', () => {
+        if (nativeAudio && nativeAudio.duration) {
+          // Deselect previous chunk, highlight this one
+          document.querySelectorAll('.chunk-col').forEach(c => c.classList.remove('active-playing'));
+          col.classList.add('active-playing');
+
+          currentPlaybackMode = 'chunk';
+          activeChunkIndex = idx;
+          activeChunkStart = chunk.start_sec;
+          activeChunkEnd = chunk.end_sec;
+
+          nativeAudio.currentTime = chunk.start_sec;
+          nativeAudio.play();
+          if (playPauseBtn) playPauseBtn.textContent = 'Pause';
+          setEqualizerPlaying(true);
+        }
+      });
+
+      chunkBarsContainer.appendChild(col);
+    });
+
+    // Peak Indicator Callout
+    if (peakIdx >= 0 && chunkPeakIndicator) {
+      const peakChunk = chunks[peakIdx];
+      chunkPeakIndicator.style.display = 'flex';
+      chunkPeakIndicator.style.setProperty('display', 'flex', 'important');
+      chunkPeakText.textContent = `${formatTime(peakChunk.start_sec)} – ${formatTime(peakChunk.end_sec)} (Segment ${peakIdx+1})`;
+      const estimate = proxyOf(peakChunk);
+      chunkPeakScore.textContent = estimate === null ? 'Estimate unavailable' : `≈ ${estimate.toLocaleString()} parent-song listen proxy`;
+    }
+  }
+
+  // ==============================================================================
+  // CATALOG SECTION TOGGLING & CLIENT-SIDE FILTERING
+  // ==============================================================================
+  window.showCatalogSection = function(shouldScroll) {
+    const catalogEl = document.getElementById('catalog-section');
+    if (catalogEl) {
+      catalogEl.style.display = 'block';
+      setTimeout(initScrollFadeObserver, 60);
+      if (shouldScroll) {
+        catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
+  window.focusUploadZone = function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (audioFileInput) {
+      audioFileInput.click();
+    }
+  };
+
+  // Keep search and genre filters in sync, including after catalogue refresh.
+  const liveSearchInput = document.getElementById('live-search-input');
+  let selectedCatalogGenre = 'all';
+  function applyCatalogFilters() {
+    const q = (liveSearchInput ? liveSearchInput.value : '').toLowerCase().trim();
+    document.querySelectorAll('#tracks-table tbody tr').forEach(row => {
+      const text = row.getAttribute('data-search-text') || '';
+      const code = (row.getAttribute('data-genre-code') || '').toLowerCase();
+      row.style.display = text.includes(q) && (selectedCatalogGenre === 'all' || code === selectedCatalogGenre) ? '' : 'none';
+    });
+  }
+  if (liveSearchInput) liveSearchInput.addEventListener('input', applyCatalogFilters);
+  window.filterCatalogByGenre = function(genreCode) {
+    selectedCatalogGenre = genreCode.toLowerCase();
+    document.querySelectorAll('.genre-filter-tag').forEach(btn => {
+      const code = btn.getAttribute('data-filter-genre');
+      if (code !== null) btn.classList.toggle('active', code.toLowerCase() === selectedCatalogGenre);
+    });
+    applyCatalogFilters();
+    window.showCatalogSection(true);
+  };
+
+  // ==============================================================================
+  // 3D KINETIC CHARACTER SCROLL ENGINE (SKIPER UI / CHARACTERV1 SPECIFICATION)
+  // ==============================================================================
+  function initKineticScrollTitles() {
+    const titles = document.querySelectorAll('.kinetic-scroll-title');
+    titles.forEach(el => {
+      if (!el.dataset.origText) {
+        el.dataset.origText = el.textContent.trim();
+      }
+      const text = el.dataset.origText;
+      const chars = text.split('');
+      const centerIndex = Math.floor(chars.length / 2);
+
+      el.innerHTML = '';
+      el.style.perspective = '600px';
+      el.style.webkitPerspective = '600px';
+      el.style.transformStyle = 'preserve-3d';
+      el.style.webkitTransformStyle = 'preserve-3d';
+
+      chars.forEach((char, index) => {
+        const span = document.createElement('span');
+        span.className = 'kinetic-char' + (char === ' ' ? ' space-char' : '');
+        span.textContent = char === ' ' ? '\u00A0' : char;
+        span.dataset.dist = index - centerIndex;
+        span.style.display = 'inline-block';
+        el.appendChild(span);
+      });
+    });
+    updateKineticScroll();
+  }
+
+  function updateKineticScroll() {
+    const windowHeight = window.innerHeight || 800;
+    const titles = document.querySelectorAll('.kinetic-scroll-title');
+
+    titles.forEach(el => {
+      if (el.offsetParent === null) return;
+
+      const rect = el.getBoundingClientRect();
+      const startY = windowHeight * 0.95;
+      const endY = windowHeight * 0.40;
+
+      let progress = (startY - rect.top) / (startY - endY);
+      progress = Math.max(0, Math.min(1, progress));
+
+      // As user scrolls down, factor smoothly decreases to 0 (flat convergence)
+      // Matching CharacterV1 scrollYProgress [0, 0.5] range:
+      const factor = Math.max(0, 1 - (progress / 0.85));
+
+      const parentWidth = el.parentElement ? el.parentElement.offsetWidth : 600;
+      const chars = el.querySelectorAll('.kinetic-char');
+      const maxDist = Math.max(1, Math.floor(chars.length / 2));
+      const stepX = Math.min(32, Math.max(10, (parentWidth * 0.35) / maxDist));
+      const stepRotX = 26; // 3D rotation degrees
+
+      chars.forEach(span => {
+        const dist = parseFloat(span.dataset.dist) || 0;
+        const x = dist * stepX * factor;
+        const rotX = dist * stepRotX * factor;
+        const opacity = 0.35 + (0.65 * progress);
+
+        span.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) rotateX(${rotX.toFixed(1)}deg)`;
+        span.style.opacity = opacity.toFixed(2);
+      });
+    });
+  }
+
+  // Hook scroll listeners (Window scroll + Lenis smooth scroll)
+  window.addEventListener('scroll', () => {
+    requestAnimationFrame(updateKineticScroll);
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    requestAnimationFrame(updateKineticScroll);
+  }, { passive: true });
+
+  if (window.lenis) {
+    window.lenis.on('scroll', () => {
+      requestAnimationFrame(updateKineticScroll);
+    });
+  }
+
+  // Initial call on load
+  document.addEventListener('DOMContentLoaded', () => {
+    initKineticScrollTitles();
+  });
+
+  // ==============================================================================
+  // NUMBER FLOW SCORE ANIMATION ENGINE (SKIPER 37 / NUMBER-FLOW COMPLIANCE)
+  // Animates ONLY the Future Listen Potential score value with rolling digit cylinders
+  // ==============================================================================
+  function animateNumberFlowScore(targetScore) {
+    const el = document.getElementById('score-hero-display');
+    if (!el) return;
+
+    const target = Math.round(Number(targetScore) || 0);
+    const formatted = target.toLocaleString('en-US');
+    const chars = formatted.split('');
+
+    el.innerHTML = '';
+    el.style.display = 'inline-flex';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+    el.style.lineHeight = '1';
+
+    chars.forEach((char, idx) => {
+      if (char >= '0' && char <= '9') {
+        const digit = parseInt(char, 10);
+
+        const colWrapper = document.createElement('span');
+        colWrapper.className = 'number-flow-col';
+        colWrapper.style.cssText = 'display:inline-block; height:1em; line-height:1em; overflow:hidden; vertical-align:middle; position:relative;';
+
+        const strip = document.createElement('span');
+        strip.className = 'number-flow-strip';
+        strip.style.cssText = 'display:flex; flex-direction:column; will-change:transform;';
+
+        // 1 full cycle of 0..9 for rolling momentum, followed by 0..digit
+        const totalCycles = 1;
+        for (let c = 0; c < totalCycles; c++) {
+          for (let d = 0; d <= 9; d++) {
+            const dSpan = document.createElement('span');
+            dSpan.textContent = d;
+            dSpan.style.cssText = 'height:1em; line-height:1em; display:block; text-align:center;';
+            strip.appendChild(dSpan);
+          }
+        }
+        for (let d = 0; d <= digit; d++) {
+          const dSpan = document.createElement('span');
+          dSpan.textContent = d;
+          dSpan.style.cssText = 'height:1em; line-height:1em; display:block; text-align:center;';
+          strip.appendChild(dSpan);
+        }
+
+        colWrapper.appendChild(strip);
+        el.appendChild(colWrapper);
+
+        const targetIndex = (totalCycles * 10) + digit;
+        const targetY = -targetIndex; // in em
+
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(strip, 
+            { y: '0em' },
+            { 
+              y: `${targetY}em`, 
+              duration: 1.1 + (idx * 0.14), 
+              ease: "power3.out",
+              delay: 0.15
+            }
+          );
+        } else {
+          strip.style.transform = `translateY(${targetY}em)`;
+        }
+      } else {
+        // Separator (comma)
+        const sep = document.createElement('span');
+        sep.className = 'number-flow-sep';
+        sep.textContent = char;
+        sep.style.cssText = 'display:inline-block; height:1em; line-height:1em; margin:0 0.04em; vertical-align:middle;';
+        el.appendChild(sep);
+
+        if (typeof gsap !== 'undefined') {
+          gsap.fromTo(sep, 
+            { opacity: 0, scale: 0.5 }, 
+            { opacity: 1, scale: 1, duration: 0.4, delay: 0.25 }
+          );
+        }
+      }
+    });
+
+    // Score pop glow effect
+    if (typeof gsap !== 'undefined') {
+      gsap.fromTo(el, 
+        { scale: 0.94 },
+        { scale: 1, duration: 0.7, ease: "back.out(1.5)", delay: 0.15 }
+      );
+    }
+  }
+
+  // ==============================================================================
+  // SKIPER 87 — BIDIRECTIONAL REVERSIBLE SCROLL WITH FADE ENGINE
+  // Automatically fades in on scroll down, reverses on scroll up, and replays on scroll down again
+  // ==============================================================================
+  let scrollFadeObserverInstance = null;
+
+  function initScrollFadeObserver() {
+    const fadeElements = document.querySelectorAll('.scroll-fade-item');
+    if (!fadeElements.length) return;
+
+    if ('IntersectionObserver' in window) {
+      if (scrollFadeObserverInstance) {
+        scrollFadeObserverInstance.disconnect();
+      }
+
+      scrollFadeObserverInstance = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            // Scrolled into view: fade in and slide up smoothly
+            entry.target.classList.add('fade-in-active');
+          } else {
+            // Reversal on scroll up:
+            // When the element leaves below the viewport (user scrolled up past it),
+            // remove fade-in-active so it smoothly reverses and replays on scroll down again!
+            const rect = entry.target.getBoundingClientRect();
+            if (rect.top > window.innerHeight * 0.75) {
+              entry.target.classList.remove('fade-in-active');
+            }
+          }
+        });
+      }, {
+        root: null,
+        rootMargin: '0px 0px -4% 0px',
+        threshold: 0.1
+      });
+
+      fadeElements.forEach(el => scrollFadeObserverInstance.observe(el));
+    } else {
+      fadeElements.forEach(el => el.classList.add('fade-in-active'));
+    }
+  }
+
+  // NumberFlow Score In-View Replay Controller
+  let activeScoreValue = null;
+  let scoreObserver = null;
+
+  function setupScoreInViewReplay(score) {
+    activeScoreValue = score;
+    const box1 = document.getElementById('result-box-1');
+    if (!box1 || !('IntersectionObserver' in window)) return;
+
+    if (scoreObserver) {
+      scoreObserver.disconnect();
+    }
+
+    let isScoreVisible = true;
+
+    scoreObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (!isScoreVisible) {
+            isScoreVisible = true;
+            animateNumberFlowScore(activeScoreValue);
+          }
+        } else {
+          isScoreVisible = false;
+        }
+      });
+    }, {
+      threshold: 0.2
+    });
+
+    scoreObserver.observe(box1);
+  }
+
+  // Preserve explicit catalogue links, including same-page hash changes.
+  function openCatalogFromHash() {
+    if (location.hash === '#catalog-section') window.showCatalogSection(true);
+    else if (location.hash.startsWith('#catalog-genre=')) {
+      try { window.filterCatalogByGenre(decodeURIComponent(location.hash.slice(15))); }
+      catch (_) { window.showCatalogSection(true); }
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    initScrollFadeObserver();
+    openCatalogFromHash();
+  });
+  window.addEventListener('hashchange', openCatalogFromHash);
+
+  // Expose methods for UI automation and integration
+  window.renderAnalysisReport = renderAnalysisReport;
+  window.startModalEqualizer = startModalEqualizer;
+  window.stopModalEqualizer = stopModalEqualizer;
+  window.showCatalogSection = showCatalogSection;
+
+})();
+</script>
+{% endblock %}

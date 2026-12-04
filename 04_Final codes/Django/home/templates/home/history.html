@@ -1,0 +1,202 @@
+{% extends "home/base.html" %}
+
+{% block title %}Catalog History — Acoustic Intelligence{% endblock %}
+
+{% block extra_css %}
+<style>
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .history-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .btn-primary {
+    padding: 0.65rem 1.25rem;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th {
+    background: #0f172a;
+    padding: 1rem 1.25rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+  .track-title-cell {
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .track-artist-cell {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .badge-success { background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+  .badge-danger { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
+  .badge-warning { background: #451a03; color: #fde68a; border: 1px solid #d97706; }
+
+  .actions-cell {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .btn-sm-view {
+    padding: 0.35rem 0.75rem;
+    background: #1e3a8a;
+    color: #93c5fd;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .btn-sm-view:hover { background: #2563eb; color: #fff; }
+
+  .btn-sm-delete {
+    padding: 0.35rem 0.75rem;
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #7f1d1d;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm-delete:hover { background: #dc2626; color: #fff; }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 1.5rem;
+    color: var(--text-muted);
+  }
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    color: #475569;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="history-header">
+  <div>
+    <h1 class="history-title">Catalog Analysis History</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+      Total tracks analyzed: <strong>{{ total_count }}</strong>
+    </p>
+  </div>
+  <a href="{% url 'upload_song' %}" class="btn-primary">+ Analyze New Track</a>
+</div>
+
+<div class="table-card">
+  {% if analyses %}
+  <table>
+    <thead>
+      <tr>
+        <th>Track Details</th>
+        <th>Date Analyzed</th>
+        <th>Duration</th>
+        <th>Future Listen Potential</th>
+        <th>Status</th>
+        <th style="text-align: right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in analyses %}
+      <tr>
+        <td>
+          <div class="track-title-cell">{{ a.title }}</div>
+          <div class="track-artist-cell">by {{ a.artist }}</div>
+        </td>
+        <td style="color: var(--text-muted); font-size: 0.85rem;">
+          {{ a.uploaded_at|date:"M d, Y" }}<br>
+          <span style="font-size: 0.75rem;">{{ a.uploaded_at|date:"H:i" }} UTC</span>
+        </td>
+        <td>{{ a.duration_seconds|default:"—"|floatformat:1 }}s</td>
+        <td>
+          {% if a.listen_potential_score %}
+            <strong style="color: #60a5fa; font-size: 1.05rem;">{{ a.listen_potential_score }}</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">{{ a.listen_potential_tier }}</span>
+          {% else %}
+            <span style="color: var(--text-muted);">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if a.status == 'completed' %}
+            <span class="badge badge-success">Completed</span>
+          {% elif a.status == 'failed' %}
+            <span class="badge badge-danger">Failed</span>
+          {% else %}
+            <span class="badge badge-warning">Processing</span>
+          {% endif %}
+        </td>
+        <td style="text-align: right;">
+          <div class="actions-cell" style="justify-content: flex-end;">
+            <a href="{% url 'analysis_result' pk=a.pk %}" class="btn-sm-view">View</a>
+            <form method="post" action="{% url 'delete_analysis' pk=a.pk %}" onsubmit="return confirm('Delete this analysis and its audio file?');" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn-sm-delete">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+    </svg>
+    <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-main);">No Analyses Yet</h3>
+    <p style="margin-bottom: 1.5rem;">Upload your first MP3 or WAV audio track to view future listen potential predictions.</p>
+    <a href="{% url 'upload_song' %}" class="btn-primary">Upload First Track</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

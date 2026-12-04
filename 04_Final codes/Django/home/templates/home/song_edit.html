@@ -1,0 +1,43 @@
+{% extends "home/base.html" %}
+
+{% block title %}Edit Track — {{ song.title }} | Acoustic AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <p class="eyebrow">Database Catalog Management</p>
+        <h1 class="h3 fw-bold text-white mb-0">Edit Track Metadata</h1>
+      </div>
+      <a href="{% url 'song_detail' pk=song.pk %}" class="btn btn-outline-primary btn-sm">&larr; Back to Results</a>
+    </div>
+
+    <div class="app-card p-4 p-md-5">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label text-white fw-semibold small">Track Title</label>
+          {{ form.title }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-white fw-semibold small">Artist Name</label>
+          {{ form.artist }}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label text-white fw-semibold small">Musical Genre (Relational Foreign Key)</label>
+          {{ form.genre }}
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4 fw-bold">Save Changes</button>
+          <a href="{% url 'song_detail' pk=song.pk %}" class="btn btn-outline-primary px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

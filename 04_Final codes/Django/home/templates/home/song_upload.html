@@ -1,0 +1,110 @@
+{% extends "home/base.html" %}
+
+{% block title %}Upload &amp; Analyze Track | Acoustic AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="text-center mb-4">
+      <p class="eyebrow">Acoustic Machine Learning Pipeline</p>
+      <h1 class="h2 fw-bold text-white mb-2">Upload Audio Track</h1>
+      <p class="text-muted" style="max-width: 540px; margin: 0 auto;">Extract 410 FMA acoustic features, compute TreeSHAP explainability drivers, and estimate future listen potential via the FastAPI microservice.</p>
+    </div>
+
+    <div class="app-card p-4 p-md-5">
+      <form id="upload-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label text-white fw-semibold small">Track Title <span class="text-danger">*</span></label>
+            {{ form.title }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-white fw-semibold small">Artist Name <span class="text-danger">*</span></label>
+            {{ form.artist }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-white fw-semibold small">Musical Genre (Relational Foreign Key)</label>
+          {{ form.genre }}
+          <div class="form-text text-muted small mt-1">Select an established musical taxonomy genre or leave unassigned.</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label text-white fw-semibold small">Audio File (.MP3 or .WAV) <span class="text-danger">*</span></label>
+          <div class="dropzone-box" id="dropzone">
+            <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">≎</div>
+            <h6 class="text-white fw-bold mb-1">Click to browse or drop audio file here</h6>
+            <p class="text-muted small mb-0">Supports MP3 and PCM WAV up to 100 MiB</p>
+            <div id="file-name-badge" class="badge-status-completed mt-3" style="display: none; font-size: 0.85rem;"></div>
+          </div>
+          <div style="display: none;">
+            {{ form.audio_file }}
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary w-100 py-3 fw-bold fs-6">
+          Run Acoustic Analysis Pipeline &rarr;
+        </button>
+      </form>
+
+      <!-- Processing State Overlay -->
+      <div id="loading-box" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+        <div class="spinner-border text-info mb-3" style="width: 3.2rem; height: 3.2rem; border-width: 0.25rem;" role="status"></div>
+        <h4 class="text-white fw-bold mb-2">Executing ML Feature Extraction...</h4>
+        <p class="text-muted mb-0" style="max-width: 480px; margin: 0 auto; font-size: 0.9rem; line-height: 1.5;">
+          FastAPI is currently running the Librosa acoustic extractor across 410 dimensions, executing the <code>HistGradientBoosting</code> model, and computing TreeSHAP explainability drivers.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('audio-file-input');
+  const fileBadge = document.getElementById('file-name-badge');
+  const uploadForm = document.getElementById('upload-form');
+  const loadingBox = document.getElementById('loading-box');
+
+  if (dropzone && fileInput) {
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        showBadge();
+      }
+    });
+
+    fileInput.addEventListener('change', showBadge);
+
+    function showBadge() {
+      if (fileInput.files.length) {
+        const f = fileInput.files[0];
+        fileBadge.textContent = `✓ Selected: ${f.name} (${(f.size / (1024*1024)).toFixed(2)} MB)`;
+        fileBadge.style.display = 'inline-block';
+      }
+    }
+  }
+
+  if (uploadForm) {
+    uploadForm.addEventListener('submit', function() {
+      uploadForm.style.display = 'none';
+      if (loadingBox) loadingBox.style.display = 'block';
+    });
+  }
+</script>
+{% endblock %}

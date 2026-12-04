@@ -1,0 +1,346 @@
+{% extends "home/base.html" %}
+
+{% block title %}{{ analysis.title }} — Analysis Results{% endblock %}
+
+{% block extra_css %}
+<style>
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .track-heading h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+  }
+  .track-heading p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .btn-outline {
+    padding: 0.6rem 1.1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover {
+    border-color: var(--primary);
+    background: rgba(59, 130, 246, 0.1);
+  }
+
+  /* Grid Layout */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 850px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Score Display */
+  .score-box {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: #0f172a;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    border: 1px solid #334155;
+  }
+  .score-number {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  .score-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .tier-badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-top: 0.5rem;
+  }
+  .tier-high { background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+  .tier-mod { background: #1e3a8a; color: #93c5fd; border: 1px solid #2563eb; }
+  .tier-emerging { background: #374151; color: #d1d5db; border: 1px solid #4b5563; }
+
+  /* Audio player container */
+  .audio-player-box {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .audio-player-box audio {
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  /* SHAP Card */
+  .shap-family-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #4c1d95;
+    color: #ddd6fe;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .shap-message-box {
+    background: #0f172a;
+    border-left: 4px solid #8b5cf6;
+    padding: 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #e2e8f0;
+    margin-bottom: 1rem;
+  }
+  .shap-disclaimer {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Chunk Chart */
+  .chunk-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+  }
+  .chart-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 160px;
+    padding: 1rem 0.5rem 0;
+    background: #0f172a;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+  }
+  .chart-bar-wrapper {
+    flex: 1;
+    min-width: 48px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    position: relative;
+  }
+  .chart-bar {
+    width: 80%;
+    background: #334155;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .chart-bar.peak {
+    background: linear-gradient(180deg, #10b981, #059669);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+  }
+  .chart-bar:hover {
+    opacity: 0.85;
+  }
+  .chart-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    white-space: nowrap;
+  }
+  .peak-tag {
+    position: absolute;
+    top: -24px;
+    background: #10b981;
+    color: #0f172a;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .chunk-highlight-card {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid #059669;
+    border-radius: 8px;
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-header">
+  <div class="track-heading">
+    <h1>{{ analysis.title }}</h1>
+    <p>Artist: {{ analysis.artist }} &bull; Analyzed: {{ analysis.uploaded_at|date:"M d, Y H:i" }}</p>
+  </div>
+  <div class="action-buttons">
+    <a href="{% url 'upload_song' %}" class="btn-outline">+ Analyze Another Track</a>
+    <a href="{% url 'analysis_history' %}" class="btn-outline">Catalog History</a>
+  </div>
+</div>
+
+{% if analysis.status == 'failed' %}
+<div class="card" style="border-color: #ef4444; background: #450a0a;">
+  <h2 style="color: #fca5a5; margin-bottom: 0.5rem;">Analysis Error</h2>
+  <p style="color: #fecaca;">{{ analysis.error_message }}</p>
+</div>
+{% else %}
+
+<div class="dashboard-grid">
+  <!-- Primary Score Card -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+      </svg>
+      <span>Primary Listen Potential</span>
+    </div>
+
+    <div class="score-box">
+      <div class="score-number">{{ analysis.listen_potential_score|default:"—" }}</div>
+      <div class="score-label">Future Listen Potential (Proxy Count)</div>
+      <div>
+        {% if analysis.listen_potential_tier == 'High Potential' %}
+          <span class="tier-badge tier-high">High Potential</span>
+        {% elif analysis.listen_potential_tier == 'Moderate Potential' %}
+          <span class="tier-badge tier-mod">Moderate Potential</span>
+        {% else %}
+          <span class="tier-badge tier-emerging">Emerging Catalog</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+      Predicted using our winning <strong>HistGradientBoostingRegressor</strong> trained across 410 cleaned acoustic features on the official FMA benchmark.
+    </p>
+
+    {% if analysis.audio_file %}
+    <div class="audio-player-box">
+      <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">Playback Audio</label>
+      <audio controls src="{{ analysis.audio_file.url }}"></audio>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- SHAP Explanation Card -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>
+      <span>SHAP Model Explainability</span>
+    </div>
+
+    {% if analysis.shap_family %}
+      <div class="shap-family-pill">
+        <span>Influential Family:</span>
+        <strong>{{ analysis.shap_family }}</strong>
+      </div>
+    {% endif %}
+
+    <div class="shap-message-box">
+      {{ analysis.shap_message|default:"No suggestion: We did not find a clear, stable feature pattern to comment on for this track. The estimate represents future listen potential." }}
+    </div>
+
+    <p class="shap-disclaimer">
+      <strong>Transparency Note:</strong> SHAP explains the model’s prediction relative to reference FMA catalog tracks. It observes statistical associations in the training data and does not promise commercial success or represent causal mixing advice.
+    </p>
+  </div>
+</div>
+
+<!-- 30-Second Chunk Analysis Section -->
+<div class="chunk-section">
+  <div class="card-title">
+    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+    </svg>
+    <span>30-Second Window Engagement Timeline</span>
+  </div>
+
+  <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+    Track duration: <strong>{{ analysis.duration_seconds|floatformat:1 }}s</strong> divided into <strong>{{ analysis.total_chunks }}</strong> non-overlapping 30-second windows.
+  </p>
+
+  {% if chunks_list %}
+  <div class="chart-container">
+    {% for c in chunks_list %}
+    <div class="chart-bar-wrapper">
+      {% if c.is_peak %}
+        <span class="peak-tag">PEAK</span>
+      {% endif %}
+      <div class="chart-bar {% if c.is_peak %}peak{% endif %}" style="height: {{ c.height_pct }}%;" title="Chunk {{ c.index }}: {{ c.start_sec|floatformat:0 }}s - {{ c.end_sec|floatformat:0 }}s | Score: {{ c.score|floatformat:2 }}"></div>
+      <div class="chart-label">{{ c.start_sec|floatformat:0 }}-{{ c.end_sec|floatformat:0 }}s</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if analysis.peak_chunk_index %}
+  <div class="chunk-highlight-card">
+    <div>
+      <strong>Peak Acoustic Segment:</strong> Window #{{ analysis.peak_chunk_index }} ({{ analysis.peak_chunk_start|floatformat:0 }}s to {{ analysis.peak_chunk_end|floatformat:0 }}s)
+    </div>
+    <div style="color: #a7f3d0;">
+      Engagement Peak: <strong>{{ analysis.peak_chunk_score|floatformat:2 }} log score</strong>
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <p style="color: var(--text-muted);">Single-window audio scored as a single segment.</p>
+  {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

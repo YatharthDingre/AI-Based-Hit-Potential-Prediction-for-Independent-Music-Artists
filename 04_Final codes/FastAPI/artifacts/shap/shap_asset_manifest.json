@@ -1,0 +1,70 @@
+{
+  "asset_package": "SHAP FastAPI inference assets",
+  "source_stage7_folder": "shap_stage7_final_validation_20261105_123019",
+  "feature_count": 410,
+  "feature_order_file": "shap_feature_columns.json",
+  "background_file": "shap_inference_backgrounds.npz",
+  "background_arrays": [
+    {
+      "background_name": "B50_a",
+      "run_id": "sample20261114_B50_a_bg50",
+      "size": 50,
+      "training_rows": 35,
+      "validation_rows": 15,
+      "npz_key": "background_B50_a"
+    },
+    {
+      "background_name": "B50_b",
+      "run_id": "sample20261114_B50_b_bg50",
+      "size": 50,
+      "training_rows": 35,
+      "validation_rows": 15,
+      "npz_key": "background_B50_b"
+    },
+    {
+      "background_name": "B50_c",
+      "run_id": "sample20261114_B50_c_bg50",
+      "size": 50,
+      "training_rows": 35,
+      "validation_rows": 15,
+      "npz_key": "background_B50_c"
+    },
+    {
+      "background_name": "B100_a",
+      "run_id": "sample20261114_B100_a_bg100",
+      "size": 100,
+      "training_rows": 70,
+      "validation_rows": 30,
+      "npz_key": "background_B100_a"
+    },
+    {
+      "background_name": "B100_b",
+      "run_id": "sample20261114_B100_b_bg100",
+      "size": 100,
+      "training_rows": 70,
+      "validation_rows": 30,
+      "npz_key": "background_B100_b"
+    },
+    {
+      "background_name": "B100_c",
+      "run_id": "sample20261114_B100_c_bg100",
+      "size": 100,
+      "training_rows": 70,
+      "validation_rows": 30,
+      "npz_key": "background_B100_c"
+    }
+  ],
+  "raw_reference_file": "shap_raw_feature_reference.csv",
+  "fixed_family_cutoffs_file": "shap_fixed_family_cutoffs.csv",
+  "stable_feature_frequency_file": "shap_feature_rank_stability.csv",
+  "raw_tail_policy": "p10/p90 inclusive; p10 ties are below and p90 ties are above; require development IQR > 0",
+  "clipped_raw_kurtosis_policy": "do not use raw values outside the saved clipping limits as direct message evidence",
+  "shap_output_scale": "log1p model-output scale; not raw listener-count changes",
+  "new_cutoff_calibration_background_audit_id_overlap_count": 0,
+  "calibration_background_unique_calibration_explained_id_overlap_count": 0,
+  "official_test_arrays_or_labels_loaded": false,
+  "model_loaded_or_changed": false,
+  "training_or_preprocessing_refit": false,
+  "shap_recomputed": false,
+  "fastapi_changed": false
+}

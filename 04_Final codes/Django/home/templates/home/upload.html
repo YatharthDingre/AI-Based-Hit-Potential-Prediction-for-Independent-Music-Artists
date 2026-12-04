@@ -1,0 +1,295 @@
+{% extends "home/base.html" %}
+
+{% block title %}Analyze Track | Acoustic Intelligence{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .hero-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .upload-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  .form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+  }
+  .form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .dropzone {
+    border: 2px dashed #475569;
+    border-radius: 12px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    background: #0f172a;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 1.5rem;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: rgba(59, 130, 246, 0.05);
+  }
+  .dropzone-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 1rem;
+    color: var(--primary);
+  }
+  .dropzone-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .dropzone-hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .file-input { display: none; }
+  .selected-file-badge {
+    margin-top: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #1e3a8a;
+    color: #93c5fd;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+
+  .btn-submit {
+    display: block;
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-submit:hover {
+    background: var(--primary-hover);
+  }
+  .btn-submit:disabled {
+    background: #475569;
+    cursor: not-allowed;
+  }
+
+  /* Loading State Overlay */
+  .loading-overlay {
+    display: none;
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-status {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .loading-detail {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Recent table */
+  .recent-section {
+    margin-top: 3rem;
+  }
+  .recent-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--text-main);
+  }
+  .recent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .recent-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .recent-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+  .recent-track { font-weight: 600; margin-bottom: 0.25rem; }
+  .recent-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-header">
+  <h1 class="hero-title">Predict Future Listen Potential</h1>
+  <p class="hero-subtitle">Upload your full-length track to extract 410 acoustic features, generate transparent SHAP explanations, and evaluate 30-second temporal engagement.</p>
+</div>
+
+<div class="upload-card">
+  <form id="upload-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.title.id_for_label }}">Track Title</label>
+        {{ form.title }}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.artist.id_for_label }}">Artist Name</label>
+        {{ form.artist }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Audio File (MP3 or WAV)</label>
+      <div class="dropzone" id="dropzone">
+        <svg class="dropzone-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+        <div class="dropzone-text">Click to choose or drag &amp; drop your audio file</div>
+        <div class="dropzone-hint">Supports MP3 and PCM WAV up to 100 MB</div>
+        <div id="file-badge" style="display: none;" class="selected-file-badge">
+          <span>🎵</span><span id="file-name-text">filename.mp3</span>
+        </div>
+      </div>
+      {{ form.audio_file }}
+    </div>
+
+    <button type="submit" id="submit-btn" class="btn-submit">
+      Run Full Acoustic Analysis
+    </button>
+  </form>
+
+  <div id="loading-box" class="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-status">Analyzing Audio Pipeline...</div>
+    <p class="loading-detail">
+      FastAPI is extracting 518 raw acoustic features via Librosa, running the 410-feature primary model, calculating 6-background Tree SHAP, and scoring 30-second chunk windows. This typically takes 30–90 seconds.
+    </p>
+  </div>
+</div>
+
+{% if recent_analyses %}
+<div class="recent-section">
+  <h2 class="recent-title">Recent Analyses</h2>
+  <div class="recent-grid">
+    {% for item in recent_analyses %}
+      <a href="{% url 'analysis_result' pk=item.pk %}" class="recent-card">
+        <div class="recent-track">{{ item.title }}</div>
+        <div class="recent-meta">
+          <span>by {{ item.artist }}</span>
+          <span>Score: {{ item.listen_potential_score|default:"Pending" }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('audio-file-input');
+  const fileBadge = document.getElementById('file-badge');
+  const fileNameText = document.getElementById('file-name-text');
+  const uploadForm = document.getElementById('upload-form');
+  const loadingBox = document.getElementById('loading-box');
+  const submitBtn = document.getElementById('submit-btn');
+
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('dragover');
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      updateBadge();
+    }
+  });
+
+  fileInput.addEventListener('change', updateBadge);
+
+  function updateBadge() {
+    if (fileInput.files.length) {
+      const file = fileInput.files[0];
+      fileNameText.textContent = `${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+      fileBadge.style.display = 'inline-flex';
+    }
+  }
+
+  uploadForm.addEventListener('submit', () => {
+    uploadForm.style.display = 'none';
+    loadingBox.style.display = 'block';
+  });
+</script>
+{% endblock %}

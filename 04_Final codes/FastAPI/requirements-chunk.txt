@@ -1,0 +1,10 @@
+# Isolated chunk-model runtime. Create this environment with Python 3.12.x.
+# These versions match the Mac environment used for the successful matched-FMA check.
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+librosa==1.0.0
+scikit-learn==1.9.1
+joblib==1.6.0
+soundfile==0.14.0
+pydub==0.25.1

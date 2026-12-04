@@ -1,0 +1,9 @@
+# Modern inference/API environment. Use Python 3.13.x to match the inspected model runtime.
+fastapi>=0.115,<1.0
+uvicorn>=0.34,<1.0
+python-multipart>=0.0.20,<1.0
+numpy>=2.0,<3.0
+pandas>=2.2,<3.0
+scikit-learn==1.6.1
+joblib==1.6.0
+shap==0.54.1

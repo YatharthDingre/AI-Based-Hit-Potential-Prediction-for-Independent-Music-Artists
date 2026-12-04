@@ -1,0 +1,154 @@
+{% extends "home/base.html" %}
+
+{% block title %}{{ song.title }} — Analysis Results | Acoustic AI{% endblock %}
+
+{% block content %}
+<!-- Top Header & Action Row -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h2 fw-bold text-white mb-0">{{ song.title }}</h1>
+      {% if song.genre %}
+        <span class="badge-genre">{{ song.genre.name }}</span>
+      {% endif %}
+    </div>
+    <p class="text-muted mb-0">
+      by <strong class="text-white">{{ song.artist }}</strong> &bull; Analyzed on {{ song.uploaded_at|date:"M d, Y H:i" }}
+    </p>
+  </div>
+  <div class="btn-group action-btn-group">
+    <a href="{% url 'song_list' %}" class="btn btn-outline-primary">&larr; Back to Catalog</a>
+    <a href="{% url 'song_edit' pk=song.pk %}" class="btn btn-outline-primary">Edit Details</a>
+    <form method="post" action="{% url 'song_delete' pk=song.pk %}" onsubmit="return confirm('Are you sure you want to delete this track?');" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger" style="border-radius: 0 6px 6px 0; font-size: 0.8rem; padding: 0.45rem 0.75rem;">Delete Track</button>
+    </form>
+  </div>
+</div>
+
+{% if song.status == 'failed' %}
+<div class="app-card p-4 mb-4 border-danger">
+  <div class="d-flex align-items-center gap-2 text-danger mb-2">
+    <span class="fs-4">⚠</span>
+    <h4 class="fw-bold mb-0">Analysis Pipeline Failed</h4>
+  </div>
+  <p class="text-muted mb-0">{{ song.error_message }}</p>
+</div>
+{% else %}
+
+<div class="row g-4 mb-4">
+  <!-- Primary Score Card -->
+  <div class="col-lg-5">
+    <div class="app-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <p class="eyebrow">Whole-Track Acoustic Model</p>
+        <h4 class="text-white fw-bold mb-3">Future Listen Potential</h4>
+
+        <div class="score-hero-container">
+          <div class="score-hero-number" id="detail-score-val">{{ song.listen_potential_score|default:"—" }}</div>
+          <div class="text-muted small fw-semibold text-uppercase mt-2" style="letter-spacing: 0.05em;">
+            Estimated Future Listen Proxy
+          </div>
+          <div class="mt-3">
+            {% if song.listen_potential_tier == 'High Potential' %}
+              <span class="badge-status-completed px-3 py-1 fw-bold">High Potential</span>
+            {% elif song.listen_potential_tier == 'Moderate Potential' %}
+              <span class="badge-genre px-3 py-1 fw-bold">Moderate Potential</span>
+            {% else %}
+              <span class="badge-status-processing px-3 py-1 fw-bold">Emerging Catalog</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="text-muted small mb-0" style="line-height: 1.5;">
+          Estimated via <strong>HistGradientBoostingRegressor (410 audio features)</strong>, evaluated against 106,574 songs from the official FMA development benchmark.
+        </p>
+      </div>
+
+      {% if song.audio_file %}
+      <div class="pt-4 mt-4 border-top border-secondary-subtle">
+        <label class="form-label text-white small fw-bold mb-2">Audio Playback</label>
+        <audio controls class="w-100" src="{{ song.audio_file.url }}"></audio>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- SHAP Explanation Card -->
+  <div class="col-lg-7">
+    <div class="app-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <p class="eyebrow">Explainable AI Architecture</p>
+        <h4 class="text-white fw-bold mb-3">TreeSHAP Acoustic Evidence</h4>
+
+        {% if song.shap_family %}
+        <div class="mb-3">
+          <span class="badge-genre px-3 py-2 fs-6">
+            Dominant Feature Family: <strong>{{ song.shap_family }}</strong>
+          </span>
+        </div>
+        {% endif %}
+
+        <div class="p-3 rounded-3 mb-3" style="background: var(--color-surface-inset); border-left: 3px solid var(--color-cobalt-light);">
+          <p class="mb-0 text-white" style="line-height: 1.6; font-size: 0.95rem;">
+            {{ song.shap_message|default:"No suggestion: We did not find a clear, stable feature pattern to comment on for this track. The estimate represents future listen potential and is not a guarantee of future plays." }}
+          </p>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2" style="background: var(--color-surface-inset); border: 1px solid var(--color-border);">
+        <small class="text-muted d-block" style="line-height: 1.4; font-size: 0.78rem;">
+          <strong class="text-white">Academic Transparency Note:</strong> Explanations are calculated via TreeSHAP across 6 fixed reference background acoustic distributions. They explain model predictions statistically and do not imply commercial success.
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 30-Second Chunk Analysis Timeline Section -->
+<div class="app-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+    <div>
+      <p class="eyebrow">Temporal Dynamics Model</p>
+      <h5 class="text-white fw-bold mb-0">30-Second Engagement Windows</h5>
+    </div>
+    <span class="text-muted small">
+      Duration: <strong class="text-white">{{ song.duration_seconds|floatformat:1 }}s</strong> &bull; Total Windows: <strong class="text-white">{{ song.total_chunks }}</strong>
+    </span>
+  </div>
+
+  <p class="text-muted small mb-3">
+    Each 30-second window is evaluated independently to detect peak hooks and acoustic variations across the song duration.
+  </p>
+
+  {% if chunks_list %}
+  <div class="d-flex align-items-end gap-2 p-3 mb-3 overflow-auto" style="height: 150px; background: var(--color-surface-inset); border: 1px solid var(--color-border); border-radius: 8px;">
+    {% for c in chunks_list %}
+    <div class="d-flex flex-column align-items-center justify-content-end h-100 flex-grow-1" style="min-width: 48px;">
+      {% if c.is_peak %}
+        <span class="badge-status-completed mb-1 py-0 px-1" style="font-size: 0.65rem;">PEAK</span>
+      {% endif %}
+      <div style="width: 75%; height: {{ c.height_pct }}%; background: {% if c.is_peak %}var(--color-accent-lime){% else %}var(--color-border-hover){% endif %}; border-radius: 4px 4px 0 0;" title="Window {{ c.index }}: {{ c.start_sec|floatformat:0 }}s - {{ c.end_sec|floatformat:0 }}s"></div>
+      <span class="text-muted small mt-1" style="font-size: 0.7rem;">{{ c.start_sec|floatformat:0 }}s</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if song.peak_chunk_index %}
+  <div class="p-3 rounded-2 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background: var(--color-emerald-subtle); border: 1px solid var(--color-emerald-border);">
+    <div>
+      <strong class="text-success">Peak Hook Segment Identified:</strong>
+      <span class="text-white ms-1">Window #{{ song.peak_chunk_index }} ({{ song.peak_chunk_start|floatformat:0 }}s to {{ song.peak_chunk_end|floatformat:0 }}s)</span>
+    </div>
+    <span class="badge-status-completed px-3 py-1">
+      Peak Score: {{ song.peak_chunk_score|floatformat:2 }} log score
+    </span>
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="text-muted small mb-0">Single analysis window processed.</p>
+  {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

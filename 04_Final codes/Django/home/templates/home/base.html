@@ -1,0 +1,807 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Music AI — Acoustic Analysis Portal{% endblock %}</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Main Theme Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <!-- Immediate Theme Hydration (Prevents flash of wrong theme before paint) -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('aiad_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.add('light-theme');
+      }
+    })();
+  </script>
+
+  <!-- GSAP Animation Engine (Local First, CDN Fallback) -->
+  <script src="{% static 'js/gsap.min.js' %}"></script>
+  <script>
+    if (typeof gsap === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Lenis Smooth Scroll Engine (Buttery 60fps Scroll Interpolation) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <style>
+    /* Clean Minimalist Header (Capsule Layout) */
+    .top-navbar {
+      background: transparent;
+      padding: 1.5rem 0 1rem 0;
+      position: relative;
+      z-index: 1030;
+    }
+    .brand-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      background: #11141f;
+      border: 1px solid #1f242d;
+      border-radius: 9999px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .brand-capsule:hover {
+      border-color: #37425f;
+      background: #161b2a;
+    }
+    .brand-icon {
+      color: #b4f53c;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .brand-text {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* Skiper 26 Theme Toggle Button (Reference: Skiper UI #26 ThemeToggleButton) */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      background: #11141f;
+      border: 1px solid #1f242d;
+      border-radius: 9999px;
+      cursor: pointer;
+      color: #ffffff;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover {
+      border-color: #37425f;
+      background: #161b2a;
+      transform: translateY(-1px);
+    }
+    .theme-toggle-btn:active {
+      transform: scale(0.92);
+    }
+    .theme-toggle-svg {
+      width: 20px;
+      height: 20px;
+      overflow: visible;
+    }
+    .theme-inner-g {
+      transform-origin: 120px 120px;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .theme-outer-ring {
+      transform-origin: 120px 120px;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Light Theme Button & Glyph Inversions */
+    .light-theme .theme-toggle-btn {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .light-theme .theme-toggle-btn:hover {
+      background: #f8fafc !important;
+      border-color: #94a3b8 !important;
+    }
+    .light-theme .theme-inner-g {
+      transform: rotate(-180deg);
+    }
+    .light-theme .theme-outer-ring {
+      transform: rotate(180deg);
+      fill: #0f172a !important;
+    }
+    .light-theme .theme-path-dark {
+      fill: #ffffff !important;
+    }
+    .light-theme .theme-path-light {
+      fill: #0f172a !important;
+    }
+
+    /* Skiper 26 Bottom-Up Rectangle View Transition */
+    ::view-transition-group(root) {
+      animation-duration: 0.65s;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    ::view-transition-new(root) {
+      animation-name: reveal-theme-bottom-up;
+    }
+    ::view-transition-old(root) {
+      animation: none;
+      z-index: -1;
+    }
+
+    @keyframes reveal-theme-bottom-up {
+      from {
+        clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+      }
+      to {
+        clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+      }
+    }
+
+    /* Right Capsule: Status Dot Only + 3-Line Menu Button */
+    .nav-actions-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.4rem 0.85rem 0.4rem 1rem;
+      background: #11141f;
+      border: 1px solid #1f242d;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+    .nav-actions-capsule:hover {
+      border-color: #37425f;
+    }
+
+    /* Connection Status Dot: ONLY ONE DOT, NO TEXT (Calm Refined Emerald) */
+    .status-dot-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+      cursor: help;
+    }
+    .status-dot-indicator.connected {
+      background: #10b981;
+      box-shadow: 0 0 5px rgba(16, 185, 129, 0.45);
+    }
+    .status-dot-indicator.disconnected {
+      background: #ef4444;
+      box-shadow: 0 0 5px rgba(239, 68, 68, 0.45);
+    }
+
+    /* Hamburger 3-Line Menu Trigger Button */
+    .menu-trigger-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .menu-trigger-btn:hover {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
+    .menu-trigger-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background-color: #ffffff;
+      border-radius: 2px;
+      transition: background-color 0.2s ease;
+    }
+
+    /* Offcanvas Navigation Drawer */
+    .offcanvas-drawer {
+      background: #0d1017 !important;
+      border-left: 1px solid #1f242d !important;
+      width: 360px !important;
+      color: #ffffff !important;
+    }
+    .offcanvas-header {
+      border-bottom: 1px solid #1f242d;
+      padding: 1.25rem 1.5rem;
+    }
+    .offcanvas-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .drawer-section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      padding-left: 0.5rem;
+    }
+    .drawer-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .drawer-nav-item:hover {
+      background: #161b26;
+      border-color: #222a3d;
+      color: #b4f53c;
+    }
+    .drawer-nav-item.active {
+      background: #161b26;
+      border-color: rgba(180, 245, 60, 0.3);
+      color: #b4f53c;
+    }
+    .drawer-pill-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      background: #1f242d;
+      color: #94a3b8;
+    }
+    .genre-filter-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      background: #161b26;
+      border: 1px solid #222a3d;
+      color: #94a3b8;
+      text-decoration: none;
+      margin: 0.2rem;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .genre-filter-tag:hover, .genre-filter-tag.active {
+      background: rgba(180, 245, 60, 0.12);
+      border-color: #b4f53c;
+      color: #b4f53c;
+    }
+
+    /* Microservice Directory Cards in Drawer */
+    .microservice-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      background: #11141f;
+      border: 1px solid #1f2533;
+      border-radius: 10px;
+      text-decoration: none !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .microservice-card:hover {
+      background: #161c2b;
+      border-color: #3b455b;
+      transform: translateX(3px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+    .microservice-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .microservice-icon-box.bg-fastapi {
+      background: linear-gradient(135deg, #059669 0%, #009688 100%);
+    }
+    .microservice-icon-box.bg-drf {
+      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+    }
+    .microservice-icon-box.bg-genres {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+    }
+    .microservice-icon-box.bg-health {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+    .microservice-icon-box.bg-django {
+      background: #092e20;
+      border: 1px solid #0c4b33;
+    }
+    .microservice-title {
+      color: #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .microservice-sub {
+      color: #94a3b8;
+      font-size: 0.72rem;
+      line-height: 1.2;
+    }
+    .microservice-badge-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      background: #1a202c;
+      color: #cbd5e1;
+      border: 1px solid #2d3748;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .microservice-arrow {
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+    .microservice-card:hover .microservice-arrow {
+      color: #a3e635;
+      transform: translate(2px, -2px);
+    }
+
+    /* Light Theme Support */
+    .light-theme .microservice-card {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    .light-theme .microservice-card:hover {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+    }
+    .light-theme .microservice-title {
+      color: #0f172a !important;
+    }
+    .light-theme .microservice-sub {
+      color: #64748b !important;
+    }
+    .light-theme .microservice-badge-pill {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border-color: #e2e8f0 !important;
+    }
+    .light-theme .microservice-arrow {
+      color: #94a3b8 !important;
+    }
+    .light-theme .microservice-card:hover .microservice-arrow {
+      color: #16a34a !important;
+    }
+
+    /* Minimalist Subtitle Footer */
+    .minimal-footer {
+      padding: 2.5rem 0 5.5rem 0;
+      margin-top: auto;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.84rem;
+      letter-spacing: -0.01em;
+    }
+    .light-theme .minimal-footer {
+      color: #64748b !important;
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Floating Navigation Bar -->
+  <header class="top-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      
+      <!-- Left: Brand Capsule -->
+      <a id="brand-home-link" class="brand-capsule" href="{% url 'song_list' %}" title="Music AI Analysis Home">
+        <span class="brand-icon" aria-hidden="true">≎</span>
+        <span class="brand-text">Music AI Analysis</span>
+      </a>
+
+      <!-- Right: Theme Toggle Button + Actions Capsule -->
+      <div class="d-flex align-items-center gap-2">
+        <!-- Skiper 26 Dark/Light Theme Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme" title="Toggle Light / Dark Theme">
+          <svg class="theme-toggle-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="theme-inner-g">
+              <path class="theme-path-light" d="M120 67.5C149.25 67.5 172.5 90.75 172.5 120C172.5 149.25 149.25 172.5 120 172.5" fill="#ffffff" />
+              <path class="theme-path-dark" d="M120 67.5C90.75 67.5 67.5 90.75 67.5 120C67.5 149.25 90.75 172.5 120 172.5" fill="#07080b" />
+            </g>
+            <path class="theme-outer-ring" d="M120 3.75C55.5 3.75 3.75 55.5 3.75 120C3.75 184.5 55.5 236.25 120 236.25C184.5 236.25 236.25 184.5 236.25 120C236.25 55.5 184.5 3.75 120 3.75ZM120 214.5V172.5C90.75 172.5 67.5 149.25 67.5 120C67.5 90.75 90.75 67.5 120 67.5V25.5C172.5 25.5 214.5 67.5 214.5 120C214.5 172.5 172.5 214.5 120 214.5Z" fill="#ffffff" />
+          </svg>
+        </button>
+
+        <!-- Status Dot Only + 3-Line Menu Button -->
+        <div class="nav-actions-capsule">
+          <!-- Live Connection Status Dot (Green = Connected, Red = Disconnected, ZERO TEXT) -->
+          <span id="fastapi-status-dot" class="status-dot-indicator connected" title="Checking FastAPI ML connection..."></span>
+          
+          <!-- 3-Line Menu Trigger Button -->
+          <button class="menu-trigger-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuDrawer" aria-controls="menuDrawer" aria-label="Open navigation menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Offcanvas Navigation Drawer (Houses Workspace, Catalogue, Filters & REST API) -->
+  <div class="offcanvas offcanvas-end offcanvas-drawer" tabindex="-1" id="menuDrawer" aria-labelledby="menuDrawerLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="menuDrawerLabel">Navigation &amp; Sections</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    
+    <div class="offcanvas-body">
+      
+      <!-- Section 1: Core Navigation -->
+      <div class="drawer-section-title">Core Workspace</div>
+      <div class="d-flex flex-column gap-2">
+        <button class="drawer-nav-item active" onclick="navigateToSection('workspace')">
+          <span class="d-flex align-items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Acoustic Workspace</span>
+          </span>
+          <span class="drawer-pill-badge">Upload &amp; Analyze</span>
+        </button>
+
+        <button class="drawer-nav-item" onclick="navigateToSection('catalog-section')">
+          <span class="d-flex align-items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            <span>Track Catalogue</span>
+          </span>
+          <span class="drawer-pill-badge" id="drawerSongCount">Database</span>
+        </button>
+      </div>
+
+      <!-- Section 2: Catalog Genre Filters -->
+      <div class="drawer-section-title">Catalogue Filters</div>
+      <div class="p-2" id="drawerGenreList">
+        <span class="genre-filter-tag active" onclick="applyDrawerGenreFilter('all')">All Genres</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('electronic')">Electronic</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('rock')">Rock</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('pop')">Pop</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('hip-hop')">Hip-Hop</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('folk')">Folk</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('jazz')">Jazz</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('classical')">Classical</span>
+        <span class="genre-filter-tag" onclick="applyDrawerGenreFilter('experimental')">Experimental</span>
+      </div>
+
+      <!-- Section 3: REST API & Microservices -->
+      <div class="drawer-section-title">REST API &amp; Microservices</div>
+      <div class="d-flex flex-column gap-2" id="microserviceList">
+        <!-- 1. FastAPI Swagger UI (Authentic FastAPI Logo) -->
+        <a class="microservice-card" href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener" title="Open FastAPI Interactive Swagger Documentation">
+          <div class="d-flex align-items-center gap-3">
+            <div class="microservice-icon-box bg-fastapi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#ffffff"/>
+              </svg>
+            </div>
+            <div>
+              <div class="microservice-title">FastAPI Swagger UI</div>
+              <div class="microservice-sub">Port 8000 &bull; OpenAPI 3.1</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="microservice-badge-pill">Docs</span>
+            <svg class="microservice-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+          </div>
+        </a>
+
+        <!-- 2. Songs REST API (DRF Audio Endpoint) -->
+        <a class="microservice-card" href="/api/songs/" target="_blank" rel="noopener" title="Open Songs REST Endpoint">
+          <div class="d-flex align-items-center gap-3">
+            <div class="microservice-icon-box bg-drf">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3" fill="#ffffff"></circle>
+                <circle cx="18" cy="16" r="3" fill="#ffffff"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="microservice-title">Songs REST API</div>
+              <div class="microservice-sub">/api/songs/ &bull; JSON CRUD</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="microservice-badge-pill">DRF</span>
+            <svg class="microservice-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+          </div>
+        </a>
+
+        <!-- 3. Genres REST API (Taxonomy Endpoint) -->
+        <a class="microservice-card" href="/api/genres/" target="_blank" rel="noopener" title="Open Genres REST Endpoint">
+          <div class="d-flex align-items-center gap-3">
+            <div class="microservice-icon-box bg-genres">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                <circle cx="7" cy="7" r="1.5" fill="#ffffff"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="microservice-title">Genres Taxonomy API</div>
+              <div class="microservice-sub">/api/genres/ &bull; 8 Classes</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="microservice-badge-pill">DRF</span>
+            <svg class="microservice-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+          </div>
+        </a>
+
+        <!-- 4. System Health API (Telemetry Pulse) -->
+        <a class="microservice-card" href="{% url 'fastapi_health' %}" target="_blank" rel="noopener" title="Open Health &amp; Telemetry API">
+          <div class="d-flex align-items-center gap-3">
+            <div class="microservice-icon-box bg-health">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="microservice-title">System Health API</div>
+              <div class="microservice-sub">/api/health/ &bull; Diagnostics</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="microservice-badge-pill">Health</span>
+            <svg class="microservice-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+          </div>
+        </a>
+
+        <!-- 5. Django Administration (Authentic Django Logo Badge) -->
+        <a class="microservice-card" href="/admin/" target="_blank" rel="noopener" title="Open Django Administration Portal">
+          <div class="d-flex align-items-center gap-3">
+            <div class="microservice-icon-box bg-django">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="28" height="28" rx="6" fill="#092E20"/>
+                <text x="3" y="20" fill="#44B78B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="16" letter-spacing="-0.5">dj</text>
+              </svg>
+            </div>
+            <div>
+              <div class="microservice-title">Django Administration</div>
+              <div class="microservice-sub">/admin/ &bull; Secure Auth</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="microservice-badge-pill">Admin</span>
+            <svg class="microservice-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+          </div>
+        </a>
+      </div>
+
+      <!-- Drawer Bottom: Status Diagnostics -->
+      <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+        <div class="d-flex align-items-center justify-content-between text-muted small">
+          <span>FastAPI Engine (Port 8000):</span>
+          <span id="drawerStatusText" class="fw-semibold text-success">● Connected</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Flash Messages (Rendered only when messages exist) -->
+  <div class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 text-white my-2" role="alert" style="background: #161b2a; border-radius: 12px;">
+          {{ message }}
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Main View Container -->
+  <main class="flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Clean Minimalist Footer (Exact text from screenshot) -->
+  <footer class="minimal-footer">
+    <div class="container">
+      <p class="mb-0">Acoustic Evidence &amp; Future Listen Potential Intelligence.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Lenis Smooth Scroll Global Runtime -->
+  <script>
+    let globalLenis = null;
+    if (typeof Lenis !== 'undefined') {
+      try {
+        globalLenis = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 1.0,
+          touchMultiplier: 2.0
+        });
+
+        function lenisRaf(time) {
+          globalLenis.raf(time);
+          requestAnimationFrame(lenisRaf);
+        }
+        requestAnimationFrame(lenisRaf);
+        window.lenis = globalLenis;
+      } catch (e) {
+        console.warn('Lenis could not be initialized:', e);
+      }
+    }
+  </script>
+
+  <!-- Global Navigation & Status Polling Script -->
+  <script>
+    // Live Health Poll Script: Updates only the status dot (Green / Red, ZERO text)
+    function pollFastAPIHealth() {
+      fetch("{% url 'fastapi_health' %}")
+        .then(res => res.json())
+        .then(data => {
+          const dot = document.getElementById('fastapi-status-dot');
+          const drawerStatus = document.getElementById('drawerStatusText');
+          if (!dot) return;
+
+          if (data && data.online) {
+            dot.className = 'status-dot-indicator connected';
+            dot.setAttribute('title', 'FastAPI ML: Connected (Port 8000)');
+            if (drawerStatus) {
+              drawerStatus.className = 'fw-semibold text-success';
+              drawerStatus.textContent = '● Connected';
+            }
+          } else {
+            dot.className = 'status-dot-indicator disconnected';
+            dot.setAttribute('title', 'FastAPI ML: Disconnected (Port 8000 Offline)');
+            if (drawerStatus) {
+              drawerStatus.className = 'fw-semibold text-danger';
+              drawerStatus.textContent = '● Offline';
+            }
+          }
+        })
+        .catch(() => {
+          const dot = document.getElementById('fastapi-status-dot');
+          const drawerStatus = document.getElementById('drawerStatusText');
+          if (!dot) return;
+          dot.className = 'status-dot-indicator disconnected';
+          dot.setAttribute('title', 'FastAPI ML: Disconnected');
+          if (drawerStatus) {
+            drawerStatus.className = 'fw-semibold text-danger';
+            drawerStatus.textContent = '● Disconnected';
+          }
+        });
+    }
+
+    // Initial check and periodic poll
+    pollFastAPIHealth();
+    setInterval(pollFastAPIHealth, 10000);
+
+    // Clicking the brand always opens a fresh workspace, even when a
+    // catalogue hash or query is already present on the current home page.
+    const brandHomeLink = document.getElementById('brand-home-link');
+    if (brandHomeLink) {
+      brandHomeLink.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const home = new URL(brandHomeLink.href, window.location.href);
+        if (location.origin === home.origin && location.pathname === home.pathname) {
+          event.preventDefault();
+          history.replaceState(history.state, '', home.pathname);
+          window.location.reload();
+        }
+      });
+    }
+
+    // Reveal on the workspace page; from other pages return to it first.
+    function navigateToSection(sectionId, genreCode) {
+      const drawerEl = document.getElementById('menuDrawer');
+      const offcanvas = (window.bootstrap && drawerEl) ? bootstrap.Offcanvas.getInstance(drawerEl) : null;
+      const performNavigation = () => {
+        const target = document.getElementById(sectionId);
+        if (sectionId === 'catalog-section' && typeof window.showCatalogSection === 'function') {
+          if (genreCode && typeof window.filterCatalogByGenre === 'function') window.filterCatalogByGenre(genreCode);
+          else window.showCatalogSection(true);
+        } else if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          const hash = sectionId === 'catalog-section' ? (genreCode ? '#catalog-genre=' + encodeURIComponent(genreCode) : '#catalog-section') : '#workspace';
+          window.location.href = "{% url 'song_list' %}" + hash;
+        }
+      };
+      if (offcanvas && drawerEl.classList.contains('show')) {
+        drawerEl.addEventListener('hidden.bs.offcanvas', performNavigation, { once: true });
+        offcanvas.hide();
+      } else performNavigation();
+    }
+
+    function applyDrawerGenreFilter(genreCode) {
+      navigateToSection('catalog-section', genreCode);
+    }
+
+    // Skiper 26 Theme Toggle Handler (Bottom-Up Rectangle View Transition)
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const isLight = document.documentElement.classList.contains('light-theme');
+        const nextTheme = isLight ? 'dark' : 'light';
+
+        const applyThemeUpdate = () => {
+          if (nextTheme === 'light') {
+            document.documentElement.classList.add('light-theme');
+            document.body.classList.add('light-theme');
+          } else {
+            document.documentElement.classList.remove('light-theme');
+            document.body.classList.remove('light-theme');
+          }
+          localStorage.setItem('aiad_theme', nextTheme);
+        };
+
+        if (document.startViewTransition) {
+          document.startViewTransition(applyThemeUpdate);
+        } else {
+          // Bottom-up sheet curtain fallback for browsers without View Transitions API
+          const curtain = document.createElement('div');
+          curtain.style.cssText = `
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: ${nextTheme === 'light' ? '#f8fafc' : '#07080b'};
+            clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+            transition: clip-path 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+          `;
+          document.body.appendChild(curtain);
+          requestAnimationFrame(() => {
+            curtain.style.clipPath = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+            setTimeout(() => {
+              applyThemeUpdate();
+              setTimeout(() => curtain.remove(), 180);
+            }, 320);
+          });
+        }
+      });
+    }
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
