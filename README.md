@@ -82,3 +82,8 @@ Check API readiness at `http://127.0.0.1:8000/health`; use the Django interface 
 - Target: `log1p(listens)`; 518 input statistics pruned to 410 frozen features; 62 kurtosis columns clipped using development-only bounds; `RobustScaler(25,75)` fitted on development data only.
 - Selected model: HistGradientBoostingRegressor. The benchmark table is logged in `MLops.py/mlflow_benchmark.py`; reported test figures in the project record are RMSE 1.284, MAE 0.982, Pearson r 0.441 on 9,531 complete-feature test records. The three-file scripts must be run and compared before claiming exact numerical reproduction.
 - The model estimates historical FMA listen counts on a log scale; it does not measure actual future engagement.
+
+## Dataset links
+
+- **Raw dataset:** [Open raw dataset folder](https://drive.google.com/drive/folders/1zPFRPNAcDasc8DlxBCGPeqYVZXrDbRDv?usp=sharing)
+- **Processed dataset:** [Open processed dataset folder](https://drive.google.com/drive/folders/1CF0vpNWjma2wfTccbNfLJLtUlktH5l9d?usp=sharing))
