@@ -2,7 +2,7 @@
 
 **Course:** AI Application Development  
 **Author:** Yatharth Dingre · JLU09074  
-**Project focus:** Estimating historical Free Music Archive (FMA) listen counts from audio features
+**Project focus:** Estimating future Free Music Archive (FMA) listen counts from audio features
 
 ## Project overview
 
