@@ -4,8 +4,6 @@
 **Author:** Yatharth Dingre · JLU09074  
 **Project focus:** Estimating historical Free Music Archive (FMA) listen counts from audio features
 
-> This project estimates historical listen-count patterns from audio. It does **not** predict future listens, musical quality, or commercial success.
-
 ## Project overview
 
 Independent artists often have limited information about how their music may be received. This project investigates a narrower, measurable question: **Can audio features provide a useful estimate of a track’s historical listen count?**
