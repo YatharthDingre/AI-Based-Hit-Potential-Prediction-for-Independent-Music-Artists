@@ -1,4 +1,4 @@
-# Explainable Audio-Based Machine Learning for Estimating Music Listen Counts
+# AI-Based Hit-Potential Prediction for Independent Music Artists
 
 **Course:** AI Application Development  
 **Author:** Yatharth Dingre · JLU09074  
